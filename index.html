@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Misión Galáctica de Juana</title>
+<meta name="claude:search" content="Juego de búsqueda del tesoro con temática espacial para jugar en la vida real. La jugadora es una capitana espacial que recorre un mapa de cuatro planetas, busca dulces, chocolates y helados en tiendas reales y se toma una selfie con cada uno dentro del juego para desbloquear mensajes. Fondo negro con nebulosas moradas y naranjas, estrellas animadas y un certificado final de guardiana de los dulces.">
+<meta name="theme-color" content="#07040f">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Cinzel:wght@600;700&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--void:#07040f;--deep:#150a26;--card:rgba(18,9,34,.86);--line:rgba(201,162,255,.28);--purple:#9b4dff;--lila:#c9a2ff;--pink:#ff5fa2;--flame:#ff7a1a;--gold:#ffc94a;--ink:#f5eeff;--muted:#bfb0dc;--iris:linear-gradient(100deg,#c9a2ff,#ff6fb0 35%,#ffb15a 60%,#7fe9f2 85%,#c9a2ff)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--void);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+img{max-width:100%;display:block}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+h1,h2,h3{margin:0;line-height:1.05}
+[hidden]{display:none!important}
+.vh{position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0}
+.gal{display:block;text-align:center;color:var(--lila);text-decoration:underline;font-size:15px;padding:12px 0 0;min-height:44px;cursor:pointer}
+label.photo{cursor:pointer}
+
+#neb{position:fixed;inset:0;background:#000 center/cover no-repeat;opacity:.5;z-index:0}
+#neb::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 30%,transparent 0,rgba(7,4,15,.55) 60%,var(--void) 100%)}
+body[data-s=intro] #neb{background-image:url(img/nebulosa-1.jpg);opacity:.6}
+body[data-s=map] #neb{background-image:url(img/nebulosa-1.jpg);opacity:.38}
+body[data-s=mis] #neb{background-image:url(img/nebulosa-2.jpg);opacity:.5}
+body[data-s=cert] #neb{background-image:url(img/galaxias.jpg);opacity:.55}
+#sky{position:fixed;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
+main{position:relative;z-index:2;min-height:100%;padding:max(18px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(28px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+.screen{max-width:1080px;margin:0 auto;position:relative;z-index:3}
+
+/* Intro */
+#s-intro{display:grid;gap:8px;align-items:center;min-height:calc(100dvh - 46px)}
+.hero{position:relative;height:min(42vh,420px);display:grid;place-items:center}
+.hero::before{content:"";position:absolute;inset:6% 10%;border-radius:50%;background:radial-gradient(circle at 50% 45%,rgba(155,77,255,.55),rgba(255,122,26,.22) 45%,transparent 70%)}
+.hero{pointer-events:none}
+.hero svg{position:relative;height:100%;width:100%;max-width:440px;animation:float 6s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-10px) rotate(-1deg)}}
+.intro-text{text-align:center;max-width:560px;margin:0 auto}
+.kick{color:var(--gold);font-weight:800;margin:0 0 10px;font-size:15px}
+h1{font-family:"Cinzel Decorative",Georgia,serif;font-weight:900;font-size:clamp(34px,8vw,54px);background:var(--iris);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:iris 8s linear infinite}
+@keyframes iris{to{background-position:200% 0}}
+.sub{display:block;font-family:Cinzel,Georgia,serif;font-size:clamp(18px,4.4vw,24px);color:var(--ink);margin-top:10px;letter-spacing:.02em}
+.intro-text p.txt{color:var(--muted);font-size:17px;margin:18px 0 22px}
+.go{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:56px;padding:0 30px;border:0;border-radius:999px;background:linear-gradient(180deg,#ffd76e,#ff8f2e);color:#2a0f00;font-weight:800;font-size:18px;box-shadow:0 0 0 3px rgba(255,201,74,.25),0 10px 30px rgba(255,122,26,.35);transition:transform .15s}
+.go:active{transform:scale(.97)}
+.lema{font-style:italic;color:var(--lila);font-size:15px;margin-top:20px}
+
+
+/* Map */
+.top{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px;margin:6px 0 14px}
+h2{font-family:Cinzel,Georgia,serif;font-size:clamp(28px,6vw,40px)}
+.prog{flex:1 1 220px;max-width:340px}
+.prog p{margin:0 0 6px;color:var(--muted);font-weight:700;font-size:15px}
+.bar{height:12px;border-radius:9px;background:rgba(255,255,255,.1);overflow:hidden;border:1px solid var(--line)}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--purple),var(--pink),var(--gold));border-radius:9px;transition:width .8s ease}
+.rules{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px;color:var(--muted);font-size:15.5px;margin:0 0 8px}
+.rules b{color:var(--ink)}
+#planets{list-style:none;margin:0 auto;padding:10px 0;position:relative;max-width:640px}
+#path{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+#path path{fill:none;stroke:var(--gold);stroke-width:2.5;stroke-dasharray:3 9;stroke-linecap:round;opacity:.55}
+#planets li{position:relative;margin:4px 0}
+.pbtn{display:flex;align-items:center;gap:16px;width:100%;padding:12px 6px;background:none;border:0;text-align:left}
+#planets li:nth-of-type(even) .pbtn{flex-direction:row-reverse;text-align:right}
+.pl{--a:#ff6fb0;flex:none;position:relative;width:112px;height:112px;border-radius:50%;display:grid;place-items:center;isolation:isolate;transition:transform .2s}
+.pl::after{content:"";position:absolute;inset:-16%;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--a) 45%,transparent) 0,transparent 68%);z-index:-1;pointer-events:none}
+.pbtn:active .pl{transform:scale(.95)}
+.pimg{width:100%;height:100%;object-fit:contain;pointer-events:none}
+.pl.wide{margin-inline:20px}
+.pl.wide .pimg{width:150%;max-width:none;height:auto;transform:rotate(-30deg)}
+.ico{position:absolute;left:-8px;bottom:-6px;width:46px;height:46px;padding:8px;border-radius:50%;background:#150a26;border:2px solid var(--a);box-shadow:0 4px 12px rgba(0,0,0,.5)}
+.mhead .ico{width:36px;height:36px;padding:6px}
+.pl.done{background-size:cover;background-position:center;box-shadow:0 0 0 4px var(--gold),0 0 40px rgba(255,201,74,.55)}
+.pl.done .pimg,.pl.done .ico{display:none}
+.credits{text-align:center;color:var(--muted);font-size:13px;opacity:.7;margin:6px 0 0}
+.badge{position:absolute;right:-4px;bottom:2px;width:36px;height:36px;border-radius:50%;background:var(--gold);color:#3a1a00;display:grid;place-items:center;box-shadow:0 2px 10px rgba(0,0,0,.4)}
+.badge svg{width:20px;height:20px}
+.pinfo small{display:block;color:var(--gold);font-weight:800;font-size:14px}
+.pinfo strong{display:block;font-family:Cinzel,Georgia,serif;font-size:21px;line-height:1.15;margin:2px 0}
+.pinfo span{color:var(--muted);font-size:15px}
+#claimBox{text-align:center;margin:18px 0 8px}
+#claimBox .go{animation:pulse 2s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 8px rgba(255,201,74,.18),0 10px 40px rgba(255,122,26,.55)}}
+.warn{color:var(--muted);font-size:14px;text-align:center;max-width:560px;margin:22px auto 0;opacity:.85}
+.quiet{background:none;border:0;color:var(--muted);text-decoration:underline;font-size:14px;min-height:44px;padding:0 10px}
+.foot{text-align:center;margin-top:8px}
+
+/* Mission */
+.card{max-width:620px;margin:0 auto;background:var(--card);border:1px solid var(--line);border-radius:26px;padding:18px 18px 22px;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.back{background:none;border:0;color:var(--lila);font-weight:800;min-height:44px;padding:0 4px}
+.mhead{display:flex;align-items:center;gap:16px;margin:4px 0 12px}
+.mhead .pl{width:84px;height:84px}
+.num{margin:0;color:var(--gold);font-weight:800;font-size:15px}
+.story{color:var(--muted);margin:0 0 16px}
+.target{border:1px solid rgba(255,201,74,.45);background:linear-gradient(180deg,rgba(255,201,74,.12),rgba(255,122,26,.06));border-radius:18px;padding:14px 16px;margin-bottom:16px}
+.target span{display:block;color:var(--gold);font-weight:800;font-size:14px}
+.target strong{display:block;font-size:21px;line-height:1.25;margin:2px 0 6px}
+.target small{color:var(--muted);font-size:15px}
+.photo{display:grid;place-items:center;gap:8px;width:100%;min-height:220px;border-radius:20px;border:2px dashed var(--lila);background:rgba(155,77,255,.1);padding:18px;color:var(--ink);font-weight:800;font-size:17px;text-align:center;overflow:hidden;position:relative}
+.photo svg{width:56px;height:56px;color:var(--lila)}
+.photo em{font-style:normal;font-weight:400;color:var(--muted);font-size:14px}
+.photo.has{padding:0;border:3px solid var(--gold);min-height:0;background:#000}
+.photo.has img{width:100%;height:clamp(160px,32vh,260px);object-fit:cover}
+.photo.has b{position:absolute;right:10px;bottom:10px;background:rgba(7,4,15,.8);border-radius:999px;padding:6px 12px;font-size:14px}
+.reward{margin-top:18px;border-radius:20px;padding:18px;background:linear-gradient(160deg,rgba(155,77,255,.28),rgba(255,95,162,.16) 55%,rgba(255,122,26,.16));border:1px solid rgba(255,255,255,.16)}
+.reward h3{font-family:Cinzel,Georgia,serif;font-size:24px;color:var(--gold)}
+.reward p{margin:10px 0 0;font-size:18px}
+.reward .firma{color:var(--lila);font-weight:800;font-size:16px}
+.reward.pop{animation:pop .7s cubic-bezier(.2,1.4,.4,1)}
+@keyframes pop{from{transform:scale(.85);opacity:0}}
+.caret{display:inline-block;width:2px;height:1.1em;vertical-align:-.15em;background:var(--gold);margin-left:2px;animation:blink .7s steps(2) infinite}
+@keyframes blink{50%{opacity:0}}
+.reward .firma{transition:opacity .8s}
+.reward .firma.wait{opacity:0}
+.pl.boom{animation:boom .9s ease-in forwards}
+@keyframes boom{40%{transform:scale(1.35)}100%{transform:scale(.1);opacity:0}}
+.pl.back{animation:back .7s cubic-bezier(.2,1.4,.4,1)}
+@keyframes back{from{transform:scale(.2);opacity:0}}
+.reward.nb{background:linear-gradient(rgba(18,9,34,.5),rgba(18,9,34,.78)),url(img/nebulosa-1.jpg) center/cover;border:1px solid rgba(255,201,74,.45);box-shadow:0 0 40px rgba(155,77,255,.45)}
+.reward.nb.closed{clip-path:circle(0% at 50% 50%);opacity:0}
+.reward.nb.opening{animation:nebopen 1s cubic-bezier(.2,.9,.3,1) forwards}
+@keyframes nebopen{from{clip-path:circle(0% at 50% 50%);opacity:.4}to{clip-path:circle(80% at 50% 50%);opacity:1}}
+.locked{margin-top:18px;border-radius:20px;padding:16px;border:1px solid var(--line);color:var(--muted);display:flex;gap:12px;align-items:center;font-size:15.5px}
+.locked svg{flex:none;width:30px;height:30px;color:var(--lila)}
+.next{margin-top:20px;text-align:center}
+
+/* Certificate */
+.cert{max-width:720px;margin:0 auto;padding:clamp(20px,5vw,40px);border-radius:28px;background:radial-gradient(circle at 50% 0,rgba(155,77,255,.35),transparent 60%),var(--card);border:2px solid var(--gold);box-shadow:inset 0 0 0 6px rgba(7,4,15,.9),inset 0 0 0 8px rgba(255,201,74,.45),0 30px 80px rgba(0,0,0,.6);text-align:center}
+.cert .war{height:220px;width:auto;margin:-4px auto 6px}
+.cert .dec{color:var(--muted);margin:6px 0 4px}
+.cert .who{font-family:"Cinzel Decorative",Georgia,serif;font-size:clamp(40px,10vw,60px);color:var(--ink)}
+.cert h2{font-family:"Cinzel Decorative",Georgia,serif;font-size:clamp(24px,5.6vw,36px);background:var(--iris);-webkit-background-clip:text;background-clip:text;color:transparent;margin:10px 0 18px}
+.shots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 0 20px}
+@media(min-width:620px){.shots{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.shots figure{margin:0}
+.shots img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:50%;border:3px solid var(--gold);box-shadow:0 0 22px rgba(255,201,74,.45)}
+.shots figcaption{font-size:13px;color:var(--muted);margin-top:4px}
+.cert .msg{font-size:18px;max-width:560px;margin:0 auto}
+.tk-wrap{perspective:900px;margin:26px auto 0;max-width:500px}
+.ticket{--rx:0deg;--ry:0deg;--gx:50%;--gy:50%;transform:rotateX(var(--rx)) rotateY(var(--ry));transition:transform .5s ease-out;transform-style:preserve-3d;will-change:transform;position:relative;display:flex;border-radius:12px;overflow:hidden;color:#3b2200;text-align:center;background:linear-gradient(125deg,#8a5a00 0,#f6d77a 18%,#c8921c 36%,#fff2bf 52%,#b47f16 70%,#f4d27a 86%,#9a6a08 100%);box-shadow:0 10px 30px rgba(0,0,0,.55),0 0 26px rgba(255,201,74,.35)}
+.ticket::after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:40%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-20deg);animation:shine 3.6s ease-in-out infinite;pointer-events:none}
+@keyframes shine{0%,40%{left:-60%}100%{left:130%}}
+.t-glare{position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at var(--gx) var(--gy),rgba(255,255,255,.75) 0,rgba(255,255,255,.18) 22%,transparent 50%);opacity:.0;transition:opacity .4s;z-index:2}
+.ticket.live{transition:transform .08s linear}
+.ticket.live .t-glare,.ticket.tilt .t-glare{opacity:1}
+.t-main{position:relative;flex:1;padding:20px 22px 18px;margin:7px 0 7px 7px;border:2px solid #6b4300;border-radius:8px;box-shadow:inset 0 0 0 3px rgba(255,241,190,.7),inset 0 0 0 4px #6b4300}
+.t-main small{display:block;font-family:Cinzel,Georgia,serif;font-weight:700;font-size:13px;letter-spacing:.08em;color:#6b4300}
+.t-main strong{display:block;font-family:"Cinzel Decorative",Georgia,serif;font-weight:900;font-size:clamp(19px,4.6vw,24px);line-height:1.2;margin:6px 0 8px;text-shadow:0 1px 0 rgba(255,245,200,.8)}
+.t-main span{display:block;font-size:14px;font-style:italic;color:#5a3700}
+.t-orn{position:absolute;width:26px;height:26px;color:#6b4300}
+.t-orn.tl{top:4px;left:4px}.t-orn.tr{top:4px;right:4px;transform:scaleX(-1)}.t-orn.bl{bottom:4px;left:4px;transform:scaleY(-1)}.t-orn.br{bottom:4px;right:4px;transform:scale(-1)}
+.t-emb{width:34px;height:34px;margin:0 auto 4px;color:#6b4300}
+.t-stub{position:relative;width:86px;flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;border-left:3px dotted rgba(90,50,0,.65);padding:10px 6px}
+.t-stub::before,.t-stub::after{content:"";position:absolute;left:-12px;width:22px;height:22px;border-radius:50%;background:#1a0c2c}
+.t-stub::before{top:-11px}.t-stub::after{bottom:-11px}
+.t-stub img{width:42px;height:42px}
+.t-stub b{font-family:Cinzel,Georgia,serif;font-size:13px;writing-mode:vertical-rl;transform:rotate(180deg);color:#6b4300;letter-spacing:.1em}
+.quote{font-style:italic;color:var(--lila);margin:22px 0 4px}
+.sign{font-family:Cinzel,Georgia,serif;font-size:20px;margin-top:14px}
+.sign small{display:block;font-family:Nunito,sans-serif;font-size:14px;color:var(--muted)}
+
+/* Toast and dialog */
+#toast{position:fixed;left:50%;bottom:max(20px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9;background:#1d0f33;border:1px solid var(--line);border-radius:14px;padding:12px 16px;max-width:min(92vw,420px);font-size:15px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+#ask{position:fixed;inset:0;z-index:8;background:rgba(0,0,0,.65);display:grid;place-items:center;padding:20px}
+#ask div{background:var(--deep);border:1px solid var(--line);border-radius:20px;padding:20px;max-width:360px;text-align:center}
+#ask p{margin:0 0 16px}
+#ask .go{min-height:48px;font-size:16px;padding:0 20px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body data-s="intro">
+<div id="neb"></div>
+<canvas id="sky"></canvas>
+<main>
+  <section id="s-intro" class="screen">
+    <div class="intro-text">
+      <p class="kick" id="t-saludo"></p>
+      <h1>Misión Galáctica<span class="sub" id="t-sub">Rescate de los dulces perdidos</span></h1>
+      <p class="txt" id="t-intro"></p>
+      <button class="go" id="b-start">Acepto la misión</button>
+    </div>
+  </section>
+
+  <section id="s-map" class="screen" hidden>
+    <div class="top">
+      <h2 id="t-mapa">Mapa de la nebulosa</h2>
+      <div class="prog"><p id="t-prog"></p><div class="bar"><i id="bar"></i></div></div>
+    </div>
+    <p class="rules"><b>Cómo se juega.</b> <span id="t-reglas"></span></p>
+    <ol id="planets"></ol>
+    <div id="claimBox" hidden><button class="go" id="b-claim">Reclamar mi insignia</button></div>
+    <p class="warn" id="t-aviso"></p>
+    <p class="credits">Fotos de los planetas: NASA (dominio público). Íconos: Twemoji, CC-BY 4.0.</p>
+    <div class="foot"><button class="quiet" id="b-reset1">Empezar de nuevo</button></div>
+  </section>
+
+  <section id="s-mis" class="screen" hidden></section>
+
+  <section id="s-cert" class="screen" hidden></section>
+</main>
+
+<input type="file" id="cam" class="vh" accept="image/*" capture="user" tabindex="-1" aria-hidden="true">
+<input type="file" id="gal" class="vh" accept="image/*" tabindex="-1" aria-hidden="true">
+<div id="toast" hidden></div>
+<div id="ask" hidden><div><p>¿Segura? Se borran las fotos y la misión empieza de cero.</p><button class="go" id="b-yes">Sí, empezar de nuevo</button><br><button class="quiet" id="b-no">Mejor no</button></div></div>
+
+<script src="textos.js"></script>
+<script>
+{
+const T = window.TEXTOS;
+const M = T.misiones;
+const KEY = 'mision-juana-v1';
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+const LOOK = [
+  {a:'#f3b37a', img:'jupiter'},
+  {a:'#e8cf8f', img:'saturno', wide:true},
+  {a:'#5b8cff', img:'neptune'},
+  {a:'#ff6a1a', img:'sol'}
+];
+const planetInner = (i, id) => { const L = LOOK[i % LOOK.length]; return `<img class="pimg" src="img/planetas/${L.img}.webp" alt=""><img class="ico" src="img/iconos/${esc(id)}.svg" alt="">`; };
+const wideCls = i => LOOK[i % LOOK.length].wide ? ' wide' : '';
+const STAR = '<svg viewBox="0 0 24 24"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7L12 17.3 5.8 21l1.6-7L2 9.2l7.1-.6z" fill="currentColor"/></svg>';
+const CAMERA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 8h4l2-3h6l2 3h4v12H3z"/><circle cx="12" cy="13.5" r="4"/></svg>';
+const LOCK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+const ORN = '<svg class="t-orn CLS" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M2 24V8a6 6 0 0 1 6-6h16"/><path d="M6 20c0-6 3-10 9-11"/><circle cx="15" cy="9" r="2"/></svg>';
+const TICKET_STAR = '<svg class="t-emb" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.5" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M12 4.5l2 4.6 5 .4-3.8 3.3 1.2 4.9L12 15.1l-4.4 2.6 1.2-4.9L5 9.5l5-.4z" fill="currentColor"/></svg>';
+
+let st = {start:false, fotos:{}};
+try { const raw = localStorage.getItem(KEY); if (raw) st = Object.assign(st, JSON.parse(raw)); } catch (e) {}
+if (!st.fotos || typeof st.fotos !== 'object') st.fotos = {};
+
+let toastT;
+function toast(msg){ const t = $('toast'); t.textContent = msg; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => t.hidden = true, 4200); }
+function save(){
+  try { localStorage.setItem(KEY, JSON.stringify(st)); return true; }
+  catch (e) { toast('Tu foto quedó en el juego, pero este celular no la pudo guardar. Si cierras la página, tendrás que tomarla otra vez.'); return false; }
+}
+const doneCount = () => M.filter(m => st.fotos[m.id]).length;
+
+/* Fixed texts */
+$('t-saludo').textContent = T.intro.saludo;
+$('t-sub').textContent = T.intro.subtitulo || 'Rescate de los dulces perdidos';
+$('t-intro').textContent = T.intro.texto;
+$('b-start').textContent = T.intro.boton;
+$('t-mapa').textContent = T.mapa.titulo;
+$('t-reglas').textContent = T.mapa.reglas;
+$('t-aviso').textContent = T.mapa.aviso;
+$('b-claim').textContent = T.mapa.corona;
+
+/* Screens */
+function show(name){
+  for (const s of ['intro','map','mis','cert']) { const el = $('s-' + s); el.hidden = s !== name; el.style.display = s === name ? '' : 'none'; }
+  document.body.dataset.s = name;
+  window.scrollTo(0, 0);
+}
+
+function planetStyle(i){ const L = LOOK[i % LOOK.length]; return `--a:${L.a}`; }
+
+function renderMap(){
+  const n = doneCount();
+  $('t-prog').textContent = `Tesoros recuperados: ${n} de ${M.length}`;
+  $('bar').style.width = (n / M.length * 100) + '%';
+  $('planets').innerHTML = '<svg id="path" preserveAspectRatio="none"></svg>' + M.map((m, i) => {
+    const f = st.fotos[m.id];
+    const ring = wideCls(i);
+    return `<li><button class="pbtn" data-i="${i}">
+      <div class="pl${ring}${f ? ' done' : ''}" style="${planetStyle(i)}${f ? `;background-image:url('${f}')` : ''}">${planetInner(i, m.id)}${f ? `<span class="badge">${STAR}</span>` : ''}</div>
+      <div class="pinfo"><small>Misión ${i + 1}${f ? ' · recuperado' : ''}</small><strong>${esc(m.planeta)}</strong><span>${esc(m.buscar)}</span></div>
+    </button></li>`;
+  }).join('');
+  $('claimBox').hidden = n < M.length;
+  drawPath();
+}
+
+function drawPath(){
+  const ol = $('planets'), svg = $('path');
+  if (!svg || !ol.offsetWidth) return;
+  const r = ol.getBoundingClientRect();
+  const pts = [...ol.querySelectorAll('.pbtn .pl')].map(p => { const b = p.getBoundingClientRect(); return [b.left - r.left + b.width / 2, b.top - r.top + b.height / 2]; });
+  svg.setAttribute('viewBox', `0 0 ${r.width} ${r.height}`);
+  let d = '';
+  pts.forEach((p, i) => {
+    if (!i) { d = `M${p[0]} ${p[1]}`; return; }
+    const q = pts[i - 1], my = (q[1] + p[1]) / 2;
+    d += ` C${q[0]} ${my} ${p[0]} ${my} ${p[0]} ${p[1]}`;
+  });
+  svg.innerHTML = `<path d="${d}"/>`;
+}
+const pathObs = new ResizeObserver(drawPath);
+pathObs.observe($('planets'));
+
+let cur = 0;
+const TEST = false;
+function openMission(i, fresh){
+  cur = i;
+  const m = M[i], f = st.fotos[m.id];
+  const ring = wideCls(i);
+  const nextI = M.findIndex((x, j) => j !== i && !st.fotos[x.id]);
+  $('s-mis').innerHTML = `<div class="card">
+    <button class="back" id="b-back">← Volver al mapa</button>
+    <div class="mhead"><div class="pl${ring}" style="${planetStyle(i)}">${planetInner(i, m.id)}</div>
+      <div><p class="num">Misión ${i + 1} de ${M.length}</p><h2>${esc(m.planeta)}</h2></div></div>
+    <p class="story">${esc(m.historia)}</p>
+    <div class="target"><span>Tu objetivo</span><strong>${esc(m.buscar)}</strong><small>${esc(m.pista)}</small></div>
+    <label class="photo${f ? ' has' : ''}" id="b-photo" for="cam" role="button" tabindex="0">${f
+      ? `<img src="${f}" alt="Selfie con el tesoro encontrado"><b>Cambiar selfie</b>`
+      : `${CAMERA}<span>Toca aquí para tomarte una selfie con el tesoro</span><em>La selfie es tu prueba de que lo encontraste</em>`}</label>
+    <label class="gal" for="gal">o elegir una foto de la galería</label>
+    ${f
+      ? (fresh
+          ? `<div class="reward nb closed" id="rw"><h3>Tesoro recuperado</h3><p id="rw-msg" data-full="${esc(m.mensaje)}"></p><p class="firma wait" id="rw-f">Con cariño, ${esc(T.de)}</p></div>`
+          : `<div class="reward"><h3>Tesoro recuperado</h3><p>${esc(m.mensaje)}</p><p class="firma">Con cariño, ${esc(T.de)}</p></div>`)
+      : `<div class="locked">${LOCK}<span>Aquí hay un mensaje secreto de ${esc(T.de)}. Se abre cuando te tomes la selfie.</span></div>`}
+    <div class="next" id="nx"${fresh ? ' hidden' : ''}>${f
+      ? (doneCount() === M.length
+          ? `<button class="go" id="b-next" data-to="cert">${esc(T.mapa.corona)}</button>`
+          : nextI >= 0 ? `<button class="go" id="b-next" data-to="${nextI}">Siguiente misión</button>` : '')
+      : ''}</div>
+  </div>`;
+  show('mis');
+  if (f && fresh) revelar(f);
+}
+
+/* ============================================================
+   ANIMACIÓN QUE REVELA EL MENSAJE (para cambiarla, solo esta función)
+   1. El planeta explota en polvo de estrellas
+   2. Una estrella fugaz cruza la pantalla con estela morada y dorada
+   3. Estalla y se abre una nebulosa con el mensaje, letra por letra
+   ============================================================ */
+function revelar(foto){
+  const pl = document.querySelector('.mhead .pl'), box = $('rw'), msg = $('rw-msg'), firma = $('rw-f'), nx = $('nx');
+  const full = msg.dataset.full || '';
+  const finish = () => { msg.textContent = full; firma.classList.remove('wait'); nx.hidden = false; };
+  if (calm) { box.classList.remove('closed'); finish(); return; }
+  const r = pl.getBoundingClientRect();
+  burst(r.left + r.width / 2, r.top + r.height / 2, 120);
+  pl.classList.add('boom');
+  setTimeout(() => {
+    pl.classList.remove('boom'); pl.classList.add('done', 'back');
+    pl.style.backgroundImage = `url('${foto}')`;
+    box.scrollIntoView({block: 'center', behavior: 'smooth'});
+  }, 900);
+  setTimeout(() => {
+    const b = box.getBoundingClientRect();
+    meteoro(-40, Math.max(20, b.top - 220), b.left + b.width / 2, b.top + b.height / 2, 1100, (x, y) => {
+      burst(x, y, 140, ['#ffc94a', '#ff8f2e', '#c9a2ff', '#9b4dff', '#ff6fb0', '#ffffff']);
+      box.classList.remove('closed'); box.classList.add('opening');
+      setTimeout(typeIt, 750);
+    });
+  }, 1500);
+  function typeIt(){
+    let i = 0;
+    const tick = setInterval(() => {
+      i++;
+      msg.innerHTML = esc(full.slice(0, i)) + '<span class="caret"></span>';
+      if (i % 5 === 0) {
+        const k = msg.querySelector('.caret').getBoundingClientRect();
+        burst(k.left, k.top + k.height / 2, 7, ['#c9a2ff', '#ffc94a']);
+      }
+      if (i >= full.length) { clearInterval(tick); finish(); box.scrollIntoView({block: 'nearest', behavior: 'smooth'}); }
+    }, 42);
+  }
+}
+
+function renderCert(){
+  $('s-cert').innerHTML = `<div class="cert">
+    <p class="dec">${esc(T.final.declara)}</p>
+    <div class="who">${esc(T.nombre)}</div>
+    <h2>${esc(T.final.titulo)}</h2>
+    <div class="shots">${M.map(m => st.fotos[m.id] ? `<figure><img src="${st.fotos[m.id]}" alt="${esc(m.buscar)}"><figcaption>${esc(m.planeta)}</figcaption></figure>` : '').join('')}</div>
+    <p class="msg">${esc(T.final.mensaje)}</p>
+    <div class="tk-wrap"><div class="ticket" id="ticket"><i class="t-glare"></i>
+      <div class="t-main">${['tl','tr','bl','br'].map(c => ORN.replace('CLS', c)).join('')}${TICKET_STAR}<small>Boleto dorado intergaláctico</small><strong>${esc(T.final.vale)}</strong><span>${esc(T.final.valeLetra)}</span></div>
+      <div class="t-stub"><img src="img/iconos/helado.svg" alt=""><b>Nº 0609</b></div>
+    </div></div>
+    
+    <p class="sign">${esc(T.firmaFinal || (T.de + ' R.'))}<small>${esc(new Date().toLocaleDateString('es-CO', {day:'numeric', month:'long', year:'numeric'}))}</small></p>
+  </div>
+  <div class="foot"><button class="quiet" id="b-map2">Ver el mapa</button><button class="quiet" id="b-reset2">Empezar de nuevo</button></div>`;
+  show('cert');
+  tiltTicket($('ticket'));
+  burst(innerWidth / 2, innerHeight * .3, 120);
+}
+
+/* Boleto dorado que se ladea con el dedo, el mouse o el movimiento del celular */
+let tiltCleanup = null;
+function tiltTicket(el){
+  if (tiltCleanup) tiltCleanup();
+  if (!el || calm) return;
+  const set = (px, py) => {
+    el.style.setProperty('--rx', (-py * 18).toFixed(2) + 'deg');
+    el.style.setProperty('--ry', (px * 22).toFixed(2) + 'deg');
+    el.style.setProperty('--gx', ((px + .5) * 100).toFixed(1) + '%');
+    el.style.setProperty('--gy', ((py + .5) * 100).toFixed(1) + '%');
+  };
+  let touching = false;
+  const at = (x, y) => { const r = el.getBoundingClientRect(); set(Math.max(-.5, Math.min(.5, (x - r.left) / r.width - .5)), Math.max(-.5, Math.min(.5, (y - r.top) / r.height - .5))); };
+  const onMove = e => { if (e.pointerType === 'touch') return; touching = true; el.classList.add('live'); at(e.clientX, e.clientY); };
+  const onTouch = e => { const t = e.touches[0]; if (!t) return; touching = true; el.classList.add('live'); at(t.clientX, t.clientY); };
+  const release = () => { touching = false; el.classList.remove('live'); set(0, 0); };
+  el.addEventListener('pointermove', onMove);
+  el.addEventListener('pointerleave', release);
+  el.addEventListener('touchstart', onTouch, {passive: true});
+  el.addEventListener('touchmove', onTouch, {passive: true});
+  el.addEventListener('touchend', release);
+  el.addEventListener('touchcancel', release);
+  let base = null;
+  const onTilt = e => {
+    if (touching || e.gamma == null || !el.isConnected) return;
+    if (!base) base = {b: e.beta, g: e.gamma};
+    const px = Math.max(-.5, Math.min(.5, (e.gamma - base.g) / 40)), py = Math.max(-.5, Math.min(.5, (e.beta - base.b) / 40));
+    el.classList.add('tilt'); set(px, py);
+  };
+  const canSense = 'DeviceOrientationEvent' in window && typeof DeviceOrientationEvent.requestPermission !== 'function';
+  if (canSense) window.addEventListener('deviceorientation', onTilt);
+  tiltCleanup = () => { window.removeEventListener('deviceorientation', onTilt); };
+}
+
+/* Photo */
+const cam = $('cam');
+let camFor = null;
+const gal = $('gal');
+document.addEventListener('click', e => { if (e.target.closest('label[for=cam], label[for=gal]')) { camFor = cur; cam.value = ''; gal.value = ''; } }, true);
+document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.id === 'b-photo') { e.preventDefault(); camFor = cur; cam.click(); } });
+function shrink(file){
+  return new Promise((ok, ko) => {
+    const u = URL.createObjectURL(file), im = new Image();
+    im.onload = () => {
+      const s = Math.min(1, 900 / Math.max(im.naturalWidth, im.naturalHeight));
+      const c = document.createElement('canvas');
+      c.width = Math.round(im.naturalWidth * s); c.height = Math.round(im.naturalHeight * s);
+      c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(u);
+      ok(c.toDataURL('image/jpeg', .72));
+    };
+    im.onerror = () => { URL.revokeObjectURL(u); ko(new Error('img')); };
+    im.src = u;
+  });
+}
+async function gotFile(inp){
+  const f = inp.files && inp.files[0];
+  if (!f || camFor == null) return;
+  try {
+    const url = await shrink(f);
+    const m = M[camFor], first = !st.fotos[m.id];
+    st.fotos[m.id] = url;
+    save();
+    openMission(camFor, first);
+  } catch (e) { toast('No pude abrir esa foto. Intenta tomarla otra vez.'); }
+}
+cam.addEventListener('change', () => gotFile(cam));
+gal.addEventListener('change', () => gotFile(gal));
+
+/* Clicks */
+document.addEventListener('click', e => {
+  const t = e.target.closest('button');
+  if (!t) return;
+  if (t.id === 'b-start') { st.start = true; save(); renderMap(); show('map'); }
+  else if (t.classList.contains('pbtn')) openMission(+t.dataset.i);
+  else if (t.id === 'b-back' || t.id === 'b-map2') { renderMap(); show('map'); }
+  else if (t.id === 'b-next') { t.dataset.to === 'cert' ? renderCert() : openMission(+t.dataset.to); }
+  else if (t.id === 'b-claim') renderCert();
+  else if (t.id === 'b-reset1' || t.id === 'b-reset2') $('ask').hidden = false;
+  else if (t.id === 'b-no') $('ask').hidden = true;
+  else if (t.id === 'b-yes') { st = {start:false, fotos:{}}; try { localStorage.removeItem(KEY); } catch (er) {} $('ask').hidden = true; show('intro'); }
+});
+
+/* Starry sky */
+const cv = $('sky'), cx = cv.getContext('2d');
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let W = 0, H = 0, stars = [], sparks = [], shoot = null, running = false, comet = null;
+function sizeSky(){
+  const d = Math.min(window.devicePixelRatio || 1, 2);
+  W = innerWidth; H = innerHeight;
+  cv.width = W * d; cv.height = H * d; cx.setTransform(d, 0, 0, d, 0, 0);
+  const cols = ['#ffffff', '#ffffff', '#ffffff', '#c9a2ff', '#ffc94a', '#ff9ccb'];
+  stars = Array.from({length: Math.round(W * H / 2400)}, () => ({x: Math.random() * W, y: Math.random() * H, r: Math.random() * 1.4 + .2, p: Math.random() * 6.28, s: .4 + Math.random() * 1.6, c: cols[Math.floor(Math.random() * cols.length)]}));
+  if (calm) frame(0);
+}
+function frame(t){
+  cx.clearRect(0, 0, W, H);
+  for (const s of stars) {
+    cx.globalAlpha = calm ? .8 : .3 + .7 * Math.abs(Math.sin(s.p + t / 1000 * s.s));
+    cx.fillStyle = s.c; cx.beginPath(); cx.arc(s.x, s.y, s.r, 0, 6.283); cx.fill();
+  }
+  if (!calm) {
+    if (!shoot && Math.random() < .004) shoot = {x: Math.random() * W, y: Math.random() * H * .5, vx: -(6 + Math.random() * 4), vy: 3 + Math.random() * 2, life: 1};
+    if (shoot) {
+      const g = cx.createLinearGradient(shoot.x, shoot.y, shoot.x - shoot.vx * 12, shoot.y - shoot.vy * 12);
+      g.addColorStop(0, 'rgba(255,255,255,.95)'); g.addColorStop(1, 'rgba(201,162,255,0)');
+      cx.globalAlpha = shoot.life; cx.strokeStyle = g; cx.lineWidth = 2;
+      cx.beginPath(); cx.moveTo(shoot.x, shoot.y); cx.lineTo(shoot.x - shoot.vx * 12, shoot.y - shoot.vy * 12); cx.stroke();
+      shoot.x += shoot.vx; shoot.y += shoot.vy; shoot.life -= .012;
+      if (shoot.life <= 0 || shoot.x < -100 || shoot.y > H + 100) shoot = null;
+    }
+    for (const p of sparks) {
+      p.x += p.vx; p.y += p.vy; p.vy += .06; p.vx *= .985; p.life -= .014;
+      cx.globalAlpha = Math.max(p.life, 0); cx.fillStyle = p.c;
+      cx.beginPath(); cx.arc(p.x, p.y, p.r, 0, 6.283); cx.fill();
+    }
+    if (comet) {
+      const k = Math.min(1, (performance.now() - comet.t0) / comet.dur), e = k * k * (3 - 2 * k);
+      const x = comet.x0 + (comet.x1 - comet.x0) * e, y = comet.y0 + (comet.y1 - comet.y0) * e;
+      for (let j = 0; j < 4; j++) sparks.push({x: x + (Math.random() - .5) * 6, y: y + (Math.random() - .5) * 6, vx: (Math.random() - .5) * 1.2, vy: (Math.random() - .5) * 1.2, r: 1.5 + Math.random() * 2.5, life: .9, c: j % 2 ? '#c9a2ff' : '#ffc94a'});
+      const g = cx.createRadialGradient(x, y, 0, x, y, 18);
+      g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(.4, 'rgba(255,214,120,.9)'); g.addColorStop(1, 'rgba(155,77,255,0)');
+      cx.globalAlpha = 1; cx.fillStyle = g; cx.beginPath(); cx.arc(x, y, 18, 0, 6.283); cx.fill();
+      if (k >= 1) { const cb = comet.cb; comet = null; cb(x, y); }
+    }
+    sparks = sparks.filter(p => p.life > 0);
+  }
+  cx.globalAlpha = 1;
+  if (!calm) requestAnimationFrame(frame);
+}
+function meteoro(x0, y0, x1, y1, dur, cb){ comet = {x0, y0, x1, y1, dur, cb, t0: performance.now()}; }
+function burst(x, y, n, palette){
+  if (calm) return;
+  const cols = palette || ['#ffc94a', '#ff7a1a', '#c9a2ff', '#ff6fb0', '#7fe9f2', '#ffffff'];
+  for (let i = 0; i < n; i++) {
+    const a = Math.random() * 6.283, v = 2 + Math.random() * 6;
+    sparks.push({x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 2, r: 1.5 + Math.random() * 2.5, life: 1, c: cols[i % cols.length]});
+  }
+}
+const skyObs = new ResizeObserver(sizeSky);
+skyObs.observe(document.documentElement);
+sizeSky();
+if (!calm) requestAnimationFrame(frame);
+
+/* Start */
+if (st.start) { renderMap(); show('map'); } else show('intro');
+}
+</script>
+</body>
+</html>
