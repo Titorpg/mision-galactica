@@ -65,6 +65,7 @@ window.TEXTOS = {
     titulo: "Guardiana de los dulces del universo",
     mensaje: "Juana, recuperaste todos los tesoros del universo. Espero que hayas disfrutado la aventura así como yo disfruto compartiendo tiempo contigo. Eres valiente, hermosa y un poquito peligrosa con un chocolate en la mano. Gracias por jugar.",
     vale: "Vale por un helado juntos cuando nos veamos",
-    valeLetra: "Válido en cualquier rincón del universo. No vence nunca."
+    valeLetra: "Válido en cualquier rincón del universo. No vence nunca.",
+    botonComprobante: "Enviarle el comprobante a Jorge"
   }
 };

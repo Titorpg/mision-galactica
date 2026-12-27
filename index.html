@@ -163,6 +163,12 @@ h2{font-family:Cinzel,Georgia,serif;font-size:clamp(28px,6vw,40px)}
 .sign{font-family:Cinzel,Georgia,serif;font-size:20px;margin-top:14px}
 .sign small{display:block;font-family:Nunito,sans-serif;font-size:14px;color:var(--muted)}
 
+.share{text-align:center;margin:26px 0 6px}
+#comp{position:fixed;inset:0;z-index:8;background:rgba(0,0,0,.85);display:grid;place-items:center;padding:16px;overflow:auto}
+#comp div{max-width:420px;text-align:center}
+#comp img{width:100%;border-radius:14px;border:2px solid var(--gold);margin:0 auto 12px}
+#comp p{margin:0 0 12px}
+#comp a{color:var(--gold);font-weight:800;display:inline-block;min-height:44px;padding:10px}
 /* Toast and dialog */
 #toast{position:fixed;left:50%;bottom:max(20px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9;background:#1d0f33;border:1px solid var(--line);border-radius:14px;padding:12px 16px;max-width:min(92vw,420px);font-size:15px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
 #ask{position:fixed;inset:0;z-index:8;background:rgba(0,0,0,.65);display:grid;place-items:center;padding:20px}
@@ -206,6 +212,7 @@ h2{font-family:Cinzel,Georgia,serif;font-size:clamp(28px,6vw,40px)}
 <input type="file" id="cam" class="vh" accept="image/*" capture="user" tabindex="-1" aria-hidden="true">
 <input type="file" id="gal" class="vh" accept="image/*" tabindex="-1" aria-hidden="true">
 <div id="toast" hidden></div>
+<div id="comp" hidden><div><img id="comp-img" alt="Comprobante de la misión"><p>Mantén presionada la imagen para guardarla y luego mándasela a Jorge por WhatsApp.</p><a id="comp-dl" download="comprobante-mision-galactica.jpg">Descargar imagen</a><br><button class="quiet" id="b-comp-x">Cerrar</button></div></div>
 <div id="ask" hidden><div><p>¿Segura? Se borran las fotos y la misión empieza de cero.</p><button class="go" id="b-yes">Sí, empezar de nuevo</button><br><button class="quiet" id="b-no">Mejor no</button></div></div>
 
 <script src="textos.js"></script>
@@ -382,8 +389,10 @@ function renderCert(){
     
     <p class="sign">${esc(T.firmaFinal || (T.de + ' R.'))}<small>${esc(new Date().toLocaleDateString('es-CO', {day:'numeric', month:'long', year:'numeric'}))}</small></p>
   </div>
+  <div class="share"><button class="go" id="b-share">${esc(T.final.botonComprobante || 'Enviarle el comprobante a Jorge')}</button></div>
   <div class="foot"><button class="quiet" id="b-map2">Ver el mapa</button><button class="quiet" id="b-reset2">Empezar de nuevo</button></div>`;
   show('cert');
+  prepComp = comprobante().catch(() => null);
   tiltTicket($('ticket'));
   burst(innerWidth / 2, innerHeight * .3, 120);
 }
@@ -420,6 +429,69 @@ function tiltTicket(el){
   const canSense = 'DeviceOrientationEvent' in window && typeof DeviceOrientationEvent.requestPermission !== 'function';
   if (canSense) window.addEventListener('deviceorientation', onTilt);
   tiltCleanup = () => { window.removeEventListener('deviceorientation', onTilt); };
+}
+
+/* Comprobante: una sola imagen con las 4 fotos para compartir por WhatsApp. No se sube a ningún lado. */
+let prepComp = null;
+const loadImg = src => new Promise((ok, ko) => { const i = new Image(); i.onload = () => ok(i); i.onerror = ko; i.src = src; });
+function wrapText(g, text, x, y, maxW, lh){
+  const words = text.split(' '); let line = '', yy = y;
+  for (const w of words) { const t = line ? line + ' ' + w : w; if (g.measureText(t).width > maxW && line) { g.fillText(line, x, yy); line = w; yy += lh; } else line = t; }
+  g.fillText(line, x, yy); return yy;
+}
+async function comprobante(){
+  const W = 1080, H = 1350, c = document.createElement('canvas'); c.width = W; c.height = H;
+  const g = c.getContext('2d');
+  const bg = g.createRadialGradient(W / 2, 260, 40, W / 2, 600, 950);
+  bg.addColorStop(0, '#3a1766'); bg.addColorStop(.6, '#150a26'); bg.addColorStop(1, '#07040f');
+  g.fillStyle = bg; g.fillRect(0, 0, W, H);
+  for (let i = 0; i < 240; i++) { g.globalAlpha = .2 + Math.random() * .8; g.fillStyle = i % 6 ? '#ffffff' : '#ffc94a'; g.beginPath(); g.arc(Math.random() * W, Math.random() * H, .4 + Math.random() * 2, 0, 6.283); g.fill(); }
+  g.globalAlpha = 1; g.strokeStyle = '#ffc94a'; g.lineWidth = 6; g.strokeRect(30, 30, W - 60, H - 60); g.lineWidth = 2; g.strokeRect(48, 48, W - 96, H - 96);
+  try { await document.fonts.ready; } catch (e) {}
+  g.textAlign = 'center';
+  g.fillStyle = '#ffc94a'; g.font = '700 40px Cinzel, Georgia, serif'; g.fillText('Misión cumplida', W / 2, 130);
+  g.fillStyle = '#f5eeff'; g.font = '900 96px "Cinzel Decorative", Georgia, serif'; g.fillText(T.nombre, W / 2, 245);
+  g.fillStyle = '#c9a2ff'; g.font = '700 46px "Cinzel Decorative", Georgia, serif';
+  wrapText(g, T.final.titulo, W / 2, 320, W - 180, 56);
+  const r = 158, spots = [[290, 585], [790, 585], [290, 955], [790, 955]];
+  for (let k = 0; k < M.length && k < 4; k++) {
+    const f = st.fotos[M[k].id], [cx, cy] = spots[k];
+    if (f) {
+      try {
+        const im = await loadImg(f), s = Math.max(2 * r / im.width, 2 * r / im.height);
+        g.save(); g.beginPath(); g.arc(cx, cy, r, 0, 6.283); g.clip();
+        g.drawImage(im, cx - im.width * s / 2, cy - im.height * s / 2, im.width * s, im.height * s); g.restore();
+      } catch (e) {}
+    }
+    g.shadowColor = 'rgba(255,201,74,.6)'; g.shadowBlur = 24; g.lineWidth = 9; g.strokeStyle = '#ffc94a';
+    g.beginPath(); g.arc(cx, cy, r, 0, 6.283); g.stroke(); g.shadowBlur = 0;
+    g.fillStyle = '#bfb0dc'; g.font = '700 30px Nunito, system-ui, sans-serif'; g.fillText(M[k].planeta, cx, cy + r + 46);
+  }
+  g.fillStyle = '#f5eeff'; g.font = '700 44px Cinzel, Georgia, serif'; g.fillText(T.firmaFinal || (T.de + ' R.'), W / 2, 1235);
+  g.fillStyle = '#bfb0dc'; g.font = '400 28px Nunito, system-ui, sans-serif';
+  g.fillText(new Date().toLocaleDateString('es-CO', {day: 'numeric', month: 'long', year: 'numeric'}), W / 2, 1280);
+  return new Promise(ok => c.toBlob(ok, 'image/jpeg', .88));
+}
+let compUrl = null;
+function verComprobante(blob){
+  if (compUrl) URL.revokeObjectURL(compUrl);
+  compUrl = URL.createObjectURL(blob);
+  $('comp-img').src = compUrl; $('comp-dl').href = compUrl; $('comp').hidden = false;
+}
+async function enviarComprobante(btn){
+  const old = btn.textContent; btn.disabled = true; btn.textContent = 'Preparando...';
+  try {
+    const blob = (prepComp && await prepComp) || await comprobante();
+    if (!blob) throw new Error('blob');
+    const file = new File([blob], 'comprobante-mision-galactica.jpg', {type: 'image/jpeg'});
+    let shared = false;
+    if (navigator.canShare && navigator.canShare({files: [file]})) {
+      try { await navigator.share({files: [file], text: 'Misión cumplida 🚀'}); shared = true; }
+      catch (e) { if (e && e.name === 'AbortError') shared = true; }
+    }
+    if (!shared) verComprobante(blob);
+  } catch (e) { toast('No pude preparar el comprobante. Intenta otra vez.'); }
+  btn.disabled = false; btn.textContent = old;
 }
 
 /* Photo */
@@ -466,6 +538,8 @@ document.addEventListener('click', e => {
   else if (t.id === 'b-back' || t.id === 'b-map2') { renderMap(); show('map'); }
   else if (t.id === 'b-next') { t.dataset.to === 'cert' ? renderCert() : openMission(+t.dataset.to); }
   else if (t.id === 'b-claim') renderCert();
+  else if (t.id === 'b-share') enviarComprobante(t);
+  else if (t.id === 'b-comp-x') $('comp').hidden = true;
   else if (t.id === 'b-reset1' || t.id === 'b-reset2') $('ask').hidden = false;
   else if (t.id === 'b-no') $('ask').hidden = true;
   else if (t.id === 'b-yes') { st = {start:false, fotos:{}}; try { localStorage.removeItem(KEY); } catch (er) {} $('ask').hidden = true; show('intro'); }
