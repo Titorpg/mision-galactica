@@ -145,7 +145,6 @@ label.evid{display:inline-flex;align-items:center;justify-content:center;cursor:
     <p class="sorpresa" id="t-sorpresa"></p>
     <button class="go" id="b-start"></button>
     <p class="nota" id="t-permiso"></p>
-    <button class="soft grande" id="b-ar" hidden>Probar con realidad aumentada</button>
   </div>
 </section>
 
@@ -430,7 +429,7 @@ const N_TRAMPAS = 6;            /* trampas corriendo */
 const VIDAS = 3;
 const ARKEY = 'fresitas-ar';
 let arMalo = false;
-try { if (localStorage.getItem(ARKEY) === 'probando') { arMalo = true; localStorage.removeItem(ARKEY); } } catch (e) {}
+try { localStorage.removeItem(ARKEY); } catch (e) {}
 let mode = null, renderer = null, scene = null, cam3 = null, xrSession = null, hitSource = null, refSpace = null;
 let fresas = [], area = null, playing = false, lastT = 0, popT = null, endT = null, trollT = 0, corazonT = 0;
 let nivel = 0, atrapadas = 0, vidas = VIDAS, nacidas = 0, perdido = false, pausa = false, cfg = null, regaloCorazon = false;
@@ -647,8 +646,6 @@ function arrow(){
 /* ---------- Modo realidad aumentada (WebXR, Chrome en Android) ---------- */
 async function startAR(){
   await threeReady;
-  try { localStorage.setItem(ARKEY, 'probando'); } catch (e) {}
-  await sleep(400);
   hud.hidden = false; hud.classList.add('ar');
   let session;
   try { session = await navigator.xr.requestSession('immersive-ar', {requiredFeatures: ['hit-test'], optionalFeatures: ['dom-overlay', 'local-floor'], domOverlay: {root: hud}}); }
@@ -753,14 +750,13 @@ async function startPlay(sencillo){
   const b = $('b-start'); b.disabled = true; const old = b.textContent; b.textContent = 'Preparando...';
   try {
     await threeReady;
-    if (!sencillo && !arMalo && await arCheck) { try { await startAR(); return; } catch (e) { console.warn(e); } }
+    if (!sencillo && await arCheck) { try { await startAR(); return; } catch (e) { console.warn(e); } }
     await startGiro();
   } catch (e) { endPlay(false); toast('No pude cargar el juego. Revisa el internet y vuelve a intentar. (' + ((e && e.message) || e) + ')'); }
   finally { b.disabled = false; b.textContent = old; }
 }
 function arFallo(){
   arMalo = true; endPlay(false);
-  $('b-ar').hidden = true;
   toast('La realidad aumentada va muy lenta en este celular. Seguimos en el modo sencillo.');
   startPlay(true);
 }
@@ -982,8 +978,7 @@ document.addEventListener('change', e => { if (e.target.id === 'evid-in') gotEvi
 /* ---------- Botones ---------- */
 document.addEventListener('click', e => {
   const t = e.target.closest('button'); if (!t) return;
-  if (t.id === 'b-start') { st.n >= N ? toFinal() : startPlay(true); }
-  else if (t.id === 'b-ar') { st.n >= N ? toFinal() : startPlay(false); }
+  if (t.id === 'b-start') { st.n >= N ? toFinal() : startPlay(false); }
   else if (t.id === 'b-salir') endPlay(false);
   else if (t.id === 'b-otra') reintentar();
   else if (t.id === 'b-nivel') siguienteNivel();
@@ -994,8 +989,6 @@ document.addEventListener('click', e => {
   else if (t.id === 'b-evid-x') $('evid').hidden = true;
 });
 
-arCheck.then(ok => { if (ok && !arMalo) $('b-ar').hidden = false; });
-if (arMalo) setTimeout(() => toast('La vez pasada la realidad aumentada se cerró en este celular, así que la dejé apagada.'), 600);
 
 /* Para que Jorge vea el premio sin jugar: agrega #verpremio al final del link */
 if (location.hash === '#verpremio') { history.replaceState(null, '', location.pathname); renderVale(); }
