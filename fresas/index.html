@@ -203,7 +203,7 @@ label.evid{display:inline-flex;align-items:center;justify-content:center;cursor:
     <div class="fila" id="fila"></div>
     <h1 id="f-titulo"></h1>
     <p id="f-texto"></p>
-    <button class="go" id="b-sorpresa"></button>
+    <button class="go" id="b-sorpresa"></button><br><button class="soft grande" id="b-otravez2">Volver a jugar</button>
   </div>
 </section>
 
@@ -978,7 +978,7 @@ function renderVale(){
     </div></div>
     <div class="firma">${esc(T.firma)}</div><div class="fecha">${esc(fechaHoy())}</div>
   </div>
-  <div class="share"><button class="go" id="b-share">${esc(F_.botonComprobante)}</button></div></div>`;
+  <div class="share"><button class="go" id="b-share">${esc(F_.botonComprobante)}</button><br><button class="soft grande" id="b-otravez">${esc(F_.volverJugar || 'Volver a jugar')}</button></div></div>`;
   show('vale');
   tiltVale($('ticket'));
   prepComp = comprobante().catch(() => null);
@@ -1117,6 +1117,11 @@ async function enviarEvidencia(btn){
 }
 document.addEventListener('change', e => { if (e.target.id === 'evid-in') gotEvid(e.target); });
 
+function volverAJugar(){
+  st = {n: 0, c: []}; save();
+  $('b-start').textContent = T.intro.boton; show('intro'); scrollTo(0, 0);
+}
+
 /* ---------- Botones ---------- */
 document.addEventListener('click', e => {
   const t = e.target.closest('button'); if (!t) return;
@@ -1125,6 +1130,7 @@ document.addEventListener('click', e => {
   else if (t.id === 'b-otra') reintentar();
   else if (t.id === 'b-nivel') siguienteNivel();
   else if (t.id === 'b-sorpresa') revelar();
+  else if (t.id === 'b-otravez' || t.id === 'b-otravez2') volverAJugar();
   else if (t.id === 'b-share') enviarComprobante(t);
   else if (t.id === 'b-comp-x') $('comp').hidden = true;
   else if (t.id === 'b-evid-send') enviarEvidencia(t);

@@ -89,6 +89,7 @@ window.TEXTOS = {
     vale: "Vale por fresas con chocolate",
     valeLetra: "Firmado y sellado por las fresitas. Para disfrutar hoy.",
     botonComprobante: "Enviarle el comprobante a Jorge",
+    volverJugar: "Volver a jugar",
     evidenciaTexto: "",
     botonEnviarEvidencia: ""
   }
