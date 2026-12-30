@@ -12,7 +12,7 @@ window.TEXTOS = {
 
   intro: {
     titulo: "Las fresitas fugitivas",
-    texto: "Hermosa Juana, unas fresitas traviesas se escaparon y andan corriendo por el piso de tu casa. Apunta la cámara al suelo y tócalas para atraparlas. Cuidado: entre ellas se esconden frutas tramposas. Si tocas una, pierdes un corazón. Son dos niveles.",
+    texto: "Hermosa Juana, unas fresitas traviesas se escaparon y andan corriendo por el piso de tu casa. Apunta la cámara al suelo y tócalas para atraparlas. Cuidado: entre ellas se esconden frutas tramposas. Si tocas una, pierdes un corazón. Son tres niveles.",
     sorpresa: "Si las atrapas a todas, hay una sorpresa.",
     boton: "¡Vamos a buscarlas!",
     permiso: "Te voy a pedir permiso para usar la cámara. Las fotos no se guardan ni se envían.",
@@ -27,7 +27,7 @@ window.TEXTOS = {
     { nombre: "Fresita Coqueta", frase: "Corrí rapidito para que me vieras bonita." }
   ],
 
-  niveles: [ { meta: 10 }, { meta: 10 } ],   // cuántas hay que atrapar en cada nivel
+  niveles: [ { meta: 10 }, { meta: 10 }, { meta: 6, tiempo: 60 } ],   // cuántas hay que atrapar en cada nivel (el 3 tiene reloj en segundos)
 
   chocolates: [
     { nombre: "Chocolatina Valiente", frase: "¡Casi me derrito del susto!" },
@@ -48,10 +48,23 @@ window.TEXTOS = {
     vidaExtra: "¡Vida extra!",
     vidaExtra2: "Atrapaste un corazón.",
     nivel: "Nivel",
-    nivelOk: "¡Nivel 1 superado!",
-    nivelOk2: "Ahora atrapa 10 chocolatinas. Cuidado con las verduras tramposas.",
-    botonNivel: "Ir al nivel 2",
-    nivel2: "¡Atrapa las chocolatinas!",
+    pasos: [
+      { titulo: "¡Nivel 1 superado!", texto: "Ahora atrapa 10 chocolatinas. Cuidado con las verduras tramposas.", boton: "Ir al nivel 2", aviso: "¡Atrapa las chocolatinas!" },
+      { titulo: "¡Nivel 2 superado!", texto: "Último nivel: Fresas bañadas. Toca una fresa y luego una chocolatina para armar una fresa con chocolate. Arma 6 en 60 segundos. Si tocas dos iguales seguidas o una trampa, pierdes un corazón.", boton: "Ir al nivel 3", aviso: "¡Fresa y luego chocolatina!" }
+    ],
+    toca: "Toca",
+    unaFresa: "una fresa",
+    unaChoco: "una chocolatina",
+    bienFresa: "¡Fresa lista!",
+    ahoraChoco: "Ahora atrapa una chocolatina para bañarla.",
+    ahoraFresa: "Ahora otra fresa.",
+    combo: "¡Fresa con chocolate!",
+    dosFresas: "¡Dos fresas seguidas!",
+    dosChocos: "¡Dos chocolatinas seguidas!",
+    ordenCombo: "Va una fresa y luego una chocolatina. Pierdes un corazón.",
+    pierdeVida3: "Eso no va en una fresa con chocolate. Pierdes un corazón.",
+    sinTiempo: "¡Se acabó el tiempo!",
+    sinTiempo2: "Casi lo logras. Vuelve a intentarlo, tú puedes.",
     sinVidas: "¡Te quedaste sin corazones!",
     sinVidas2: "Las frutas te engañaron. Vuelve a intentarlo, tú puedes.",
     otraVez: "Volver a intentar",
@@ -59,7 +72,7 @@ window.TEXTOS = {
   },
 
   final: {
-    titulo: "¡Superaste los dos niveles!",
+    titulo: "¡Superaste los tres niveles!",
     texto: "Las fresitas y las chocolatinas están felices y quieren darte algo que te tenían guardado.",
     boton: "Abrir la sorpresa",
     vale: "Vale por fresas con chocolate",
