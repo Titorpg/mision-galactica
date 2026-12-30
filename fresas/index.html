@@ -491,7 +491,7 @@ async function startPlay(sencillo){
     await threeReady;
     if (!sencillo && await arCheck) { try { await startAR(); return; } catch (e) { console.warn(e); } }
     await startGiro();
-  } catch (e) { toast('No pude cargar el juego. Revisa el internet y vuelve a intentar.'); }
+  } catch (e) { endPlay(false); toast('No pude cargar el juego. Revisa el internet y vuelve a intentar. (' + ((e && e.message) || e) + ')'); }
   finally { b.disabled = false; b.textContent = old; }
 }
 function endPlay(won){
