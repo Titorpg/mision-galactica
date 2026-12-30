@@ -359,7 +359,7 @@ async function runDetect(){
 function showPeek(a){
   clearTimeout(skipTimer);
   $('s-play').classList.add('found');
-  const b = $('b-skip'); if (b) b.hidden = true;
+  for (const id of ['b-skip', 'b-manual']) { const el = $(id); if (el) el.hidden = true; }
   const est = document.querySelector('#card .estado'); if (est) est.innerHTML = `<span>👀 ${esc(T.juego.tocala)}</span>`;
   cur = {x: a.x, y: a.y}; target = {x: a.x, y: a.y, rot: a.rot};
   const counter = a.rot ? ' hidden' : '';
