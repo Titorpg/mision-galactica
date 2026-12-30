@@ -457,15 +457,17 @@ function setupScene(){
 }
 /* Escoge un punto libre: prueba varios y se queda con el más alejado de los demás, para que se repartan */
 function pickSpot(self){
-  const cp = TMP.cp; let best = null, bs = -1;
+  const cp = TMP.cp; let best = null, bs = -Infinity;
   for (let k = 0; k < 5; k++) {
     const a = Math.random() * Math.PI * 2, r = area.rMin + Math.sqrt(Math.random()) * (area.rMax - area.rMin);
-    const x = area.c.x + Math.cos(a) * r, z = area.c.z + Math.sin(a) * r;
+    let x = area.c.x + Math.cos(a) * r, z = area.c.z + Math.sin(a) * r;
+    /* Si quedó pegado a los pies de ella, se corre un poco hacia afuera */
+    if (cp) { const dx = x - cp.x, dz = z - cp.z, d = Math.hypot(dx, dz); if (d < area.lejos) { const k2 = area.lejos / (d || 1), ux = d ? dx : Math.cos(a), uz = d ? dz : Math.sin(a); x = cp.x + ux * (d ? k2 : area.lejos); z = cp.z + uz * (d ? k2 : area.lejos); } }
     let near = 9;
-    if (cp && Math.hypot(x - cp.x, z - cp.z) < area.lejos) near = -1;
-    else for (const o of fresas) { if (o === self || o.dead) continue; const d = Math.hypot(o.target ? o.target.x - x : 9, o.target ? o.target.z - z : 9); if (d < near) near = d; }
+    for (const o of fresas) { if (o === self || o.dead) continue; const d = Math.hypot(o.target ? o.target.x - x : 9, o.target ? o.target.z - z : 9); if (d < near) near = d; }
     if (near > bs) { bs = near; best = [x, z]; }
   }
+  if (!best) best = [area.c.x, area.c.z];
   return new THREE.Vector3(best[0], area.c.y, best[1]);
 }
 function seguir(p, dt){
@@ -672,7 +674,8 @@ async function startAR(){
   hud.addEventListener('beforexrselect', e => { if (e.target.closest('button')) e.preventDefault(); });
   session.addEventListener('end', () => { if (playing) endPlay(false); });
   playing = true; lastT = 0;
-  renderer.setAnimationLoop((t, frame) => {
+  let errMostrado = false;
+  renderer.setAnimationLoop((t, frame) => { try {
     const dt = lastT ? Math.min(.05, (t - lastT) / 1000) : 0; lastT = t;
     if (frame) {
       const hits = frame.getHitTestResults(hitSource);
@@ -697,6 +700,7 @@ async function startAR(){
       /* Si va muy lento, pasa solo al modo sencillo */
       if (++since < 400 && dt > .15 && ++slow > 25) { renderer.setAnimationLoop(null); arFallo(); return; }
     }
+  } catch (e) { if (!errMostrado) { errMostrado = true; msg('Error: ' + ((e && e.message) || e)); } }
     renderer.render(scene, cam3);
   });
 }
@@ -725,7 +729,8 @@ async function startGiro(){
   renderer.domElement.addEventListener('pointerdown', e => tocarPx(e.clientX, e.clientY));
   playing = true; lastT = 0;
   const euler = new THREE.Euler(), q1 = new THREE.Quaternion(-Math.sqrt(.5), 0, 0, Math.sqrt(.5)), q0 = new THREE.Quaternion(), zee = new THREE.Vector3(0, 0, 1);
-  renderer.setAnimationLoop(t => {
+  let errG = false;
+  renderer.setAnimationLoop(t => { try {
     const dt = lastT ? Math.min(.05, (t - lastT) / 1000) : 0; lastT = t;
     if (ori) {
       const D = Math.PI / 180, so = ((screen.orientation && screen.orientation.angle) || window.orientation || 0) * D;
@@ -737,6 +742,7 @@ async function startGiro(){
     const dir = TMP.d.set(0, 0, -1).applyQuaternion(cam3.quaternion);
     if (dir.y < -.12) { const k = Math.min(3.6, Math.max(1.6, 1.3 / -dir.y)); seguir(TMP.c3.set(dir.x * k, -1.3, dir.z * k).clone(), dt); }
     animateFresas(dt, t / 1000); arrow();
+  } catch (e) { if (!errG) { errG = true; msg('Error: ' + ((e && e.message) || e)); } }
     renderer.render(scene, cam3);
   });
 }
