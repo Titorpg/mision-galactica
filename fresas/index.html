@@ -47,55 +47,32 @@ h1,h2,h3{margin:0;font-family:Fredoka,Nunito,sans-serif;line-height:1.05}
 @keyframes parpadeo{0%,92%,100%{transform:scaleY(0)}95%{transform:scaleY(1)}}
 
 /* Juego */
-#s-play{padding:0;justify-content:flex-end;background:#2b1720}
-#cam{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#2b1720}
-#s-play.nocam{background-color:#fff3f6}
+#s-play{padding:0;background:#2b1720}
+#cam{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#s-play.nocam{background:#fff3f6}
 #s-play.nocam #cam{display:none}
-#layer{position:absolute;inset:0;overflow:hidden}
-#top{position:absolute;top:0;left:0;right:0;padding:max(12px,env(safe-area-inset-top)) 14px 12px;display:flex;justify-content:center;gap:8px;background:linear-gradient(rgba(43,23,32,.55),transparent);z-index:3;pointer-events:none}
-#top .slot{width:46px;height:50px;border-radius:16px;background:rgba(255,255,255,.22);display:grid;place-items:center;transition:transform .3s}
+#gl{position:absolute;inset:0}
+#gl canvas{display:block;width:100%;height:100%;touch-action:none}
+#hud{position:fixed;inset:0;z-index:10;pointer-events:none;font-family:Nunito,system-ui,sans-serif;color:var(--ink)}
+#hud button{pointer-events:auto}
+#top{position:absolute;top:0;left:0;right:0;padding:max(12px,env(safe-area-inset-top)) 14px 14px;display:flex;justify-content:center;gap:8px;background:linear-gradient(rgba(43,23,32,.5),transparent)}
+#top .slot{width:46px;height:50px;border-radius:16px;background:rgba(255,255,255,.25);display:grid;place-items:center}
 #top .slot .fr{width:34px;height:38px;filter:grayscale(1) brightness(1.6);opacity:.45}
-#top .slot.ok{background:rgba(255,255,255,.9)}
+#top .slot.ok{background:rgba(255,255,255,.92)}
 #top .slot.ok .fr{filter:none;opacity:1}
 #top .slot.pop{animation:pop .5s}
 @keyframes pop{40%{transform:scale(1.35)}}
-#card{position:relative;z-index:4;width:min(460px,calc(100% - 24px));margin:0 auto max(14px,env(safe-area-inset-bottom));background:#fff;border-radius:26px;padding:16px 18px 18px;box-shadow:0 10px 30px rgba(0,0,0,.25);text-align:center}
-#card .who{font-size:14px;font-weight:800;color:var(--hoja);text-transform:uppercase;letter-spacing:.06em}
-#card h2{font-size:clamp(28px,8vw,36px);color:var(--fresa);margin:2px 0 4px}
-#card .pista{margin:0;color:var(--muted);font-size:15px}
-#card .estado{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:10px;font-weight:700;font-size:15px;color:var(--ink)}
-.radar{width:14px;height:14px;border-radius:50%;background:var(--fresa);position:relative}
-.radar::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:2px solid var(--fresa);animation:radar 1.4s ease-out infinite}
-@keyframes radar{from{transform:scale(.4);opacity:1}to{transform:scale(1.6);opacity:0}}
-.dots::after{content:"";animation:dots 1.4s steps(4) infinite}
-@keyframes dots{0%{content:""}25%{content:"."}50%{content:".."}75%{content:"..."}}
-#card .acciones{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:12px}
-#card .atrapada h2{font-size:clamp(24px,7vw,30px)}
-#card .frase{font-size:17px;margin:6px 0 4px}
-#cargando{position:absolute;z-index:4;left:50%;top:50%;transform:translate(-50%,-50%);background:rgba(255,255,255,.92);border-radius:22px;padding:16px 22px;text-align:center;font-weight:800;width:min(300px,80%)}
-#cargando .mini{width:54px;height:60px;margin:0 auto 6px;animation:salta .9s ease-in-out infinite alternate}
-@keyframes salta{to{transform:translateY(-10px) rotate(6deg)}}
-.marco{position:absolute;inset:18% 12% 34%;border:3px dashed rgba(255,255,255,.55);border-radius:28px;z-index:2;pointer-events:none;animation:respira 2.4s ease-in-out infinite}
-@keyframes respira{50%{opacity:.35;transform:scale(.97)}}
-#s-play.found .marco{opacity:0;animation:none}
-#nocam{position:absolute;z-index:5;inset:0;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(255,243,246,.96)}
-#nocam .box{background:#fff;border-radius:24px;padding:22px;text-align:center;max-width:380px;box-shadow:0 10px 30px rgba(181,23,43,.15)}
-#nocam .box p{margin:0 0 14px}
-#nocam .box .go,#nocam .box .soft{margin:6px}
-
-/* Fresa que se asoma */
-.peek{position:absolute;width:0;height:0;z-index:3}
-.peek .rot{position:absolute;left:-52px;bottom:0;width:104px;height:116px;transform-origin:50% 100%}
-.peek .clip{position:absolute;inset:0;overflow:hidden;cursor:pointer;touch-action:manipulation}
-.peek .fr{position:absolute;inset:0;transform:translateY(105%);animation:asoma .9s cubic-bezier(.3,1.4,.5,1) forwards,espia 2.2s 1s ease-in-out infinite}
-@keyframes asoma{to{transform:translateY(34%)}}
-@keyframes espia{0%,100%{transform:translateY(34%) rotate(0)}30%{transform:translateY(22%) rotate(-7deg)}60%{transform:translateY(28%) rotate(6deg)}}
-.peek .hint{position:absolute;left:50%;bottom:122px;transform:translateX(-50%);white-space:nowrap;background:#fff;color:var(--fresa2);font:700 15px Fredoka,sans-serif;padding:6px 12px;border-radius:999px;box-shadow:0 4px 12px rgba(0,0,0,.2);opacity:0;animation:aparece .4s 1.8s forwards;pointer-events:none}
-.peek .hint::after{content:"";position:absolute;left:50%;bottom:-6px;margin-left:-6px;border:6px solid transparent;border-bottom:0;border-top-color:#fff}
-@keyframes aparece{to{opacity:1}}
-.peek .halo{position:absolute;left:-60px;bottom:-14px;width:120px;height:28px;border-radius:50%;background:radial-gradient(rgba(255,255,255,.75),transparent 70%);pointer-events:none;animation:aparece .5s forwards}
-.flying{position:fixed;z-index:20;width:104px;height:116px;pointer-events:none}
+#msg{position:absolute;left:50%;bottom:max(90px,calc(env(safe-area-inset-bottom) + 80px));transform:translateX(-50%);background:rgba(255,255,255,.94);border-radius:999px;padding:10px 18px;font-weight:800;text-align:center;width:max-content;max-width:88%;box-shadow:0 6px 18px rgba(0,0,0,.2)}
+#pop{position:absolute;left:50%;top:96px;transform:translateX(-50%);background:#fff;border-radius:20px;padding:12px 16px;text-align:center;width:min(340px,88%);box-shadow:0 10px 26px rgba(0,0,0,.25);animation:popin .35s cubic-bezier(.2,1.4,.4,1)}
+#pop b{display:block;font:700 19px Fredoka,sans-serif;color:var(--fresa)}
+#pop span{font-size:15px}
+@keyframes popin{from{transform:translateX(-50%) scale(.6);opacity:0}}
+#b-salir{position:absolute;right:14px;bottom:max(18px,env(safe-area-inset-bottom));min-height:42px;font-size:15px}
+#flecha{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:2px}
+#flecha span{display:block;font-size:34px;line-height:1;color:#fff;text-shadow:0 2px 8px rgba(0,0,0,.6);animation:none}
+#flecha b{font:700 13px Fredoka,sans-serif;color:#fff;background:var(--fresa);padding:2px 8px;border-radius:999px}
 .part{position:fixed;z-index:21;pointer-events:none;font-size:18px;will-change:transform,opacity}
+.link{background:none;color:var(--muted);text-decoration:underline;font-size:14px;margin-top:8px;min-height:40px}
 
 /* Final */
 #s-final{text-align:center}
@@ -145,18 +122,21 @@ h1,h2,h3{margin:0;font-family:Fredoka,Nunito,sans-serif;line-height:1.05}
     <p class="sorpresa" id="t-sorpresa"></p>
     <button class="go" id="b-start"></button>
     <p class="nota" id="t-permiso"></p>
+    <button class="link" id="b-sencillo"></button>
   </div>
 </section>
 
 <section class="screen" id="s-play" hidden>
   <video id="cam" playsinline muted autoplay></video>
-  <div class="marco"></div>
-  <div id="layer"></div>
-  <div id="top"></div>
-  <div id="cargando" hidden><div class="mini fr" id="carga-fr"></div>Despertando a las fresitas<span class="dots"></span></div>
-  <div id="card"></div>
-  <div id="nocam" hidden><div class="box"><p id="t-nocam"></p><button class="go" id="b-retry"></button><br><button class="soft" id="b-sin"></button></div></div>
+  <div id="gl"></div>
 </section>
+<div id="hud" hidden>
+  <div id="top"></div>
+  <div id="flecha" hidden><span>➜</span><b>Por aquí</b></div>
+  <div id="msg" hidden></div>
+  <div id="pop" hidden></div>
+  <button class="soft" id="b-salir">Salir</button>
+</div>
 
 <section class="screen mantel" id="s-final" hidden>
   <div class="box">
@@ -175,7 +155,7 @@ h1,h2,h3{margin:0;font-family:Fredoka,Nunito,sans-serif;line-height:1.05}
 
 <script src="textos.js"></script>
 <script>
-const T = window.TEXTOS, M = T.misiones, N = M.length;
+const T = window.TEXTOS, N = T.fresas.length;
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -234,224 +214,306 @@ $('t-texto').textContent = T.intro.texto;
 $('t-sorpresa').textContent = T.intro.sorpresa;
 $('t-permiso').textContent = T.intro.permiso;
 $('b-start').textContent = st.n > 0 && st.n < N ? 'Seguir buscando' : T.intro.boton;
-$('t-nocam').textContent = T.juego.sinCamara;
-$('b-retry').textContent = T.juego.otraVez;
-$('b-sin').textContent = T.juego.jugarSin;
-$('top').innerHTML = M.map((m, i) => `<div class="slot" id="slot${i}"><div class="fr">${fresaSVG(i, {cara: false})}</div></div>`).join('');
+$('b-sencillo').textContent = T.intro.sencillo;
 
 function show(name){
   for (const s of ['intro', 'play', 'final', 'vale']) $('s-' + s).hidden = s !== name;
 }
 
-/* ---------- Cargar el detector de objetos (TensorFlow.js + COCO-SSD) ---------- */
-const CDNS = ['https://cdn.jsdelivr.net/npm/', 'https://unpkg.com/'];
-function loadScript(path){
-  return new Promise((ok, ko) => {
-    let i = 0;
-    const next = () => {
-      if (i >= CDNS.length) return ko(new Error('script ' + path));
-      const sc = document.createElement('script'); sc.src = CDNS[i++] + path; sc.async = true;
-      sc.onload = ok; sc.onerror = () => { sc.remove(); next(); };
-      document.head.appendChild(sc);
-    };
-    next();
-  });
-}
-let model = null, modelFail = false;
-const modelReady = (async () => {
-  try {
-    await loadScript('@tensorflow/tfjs@4.22.0/dist/tf.min.js');
-    await loadScript('@tensorflow-models/coco-ssd@2.2.3/dist/coco-ssd.min.js');
-    try { model = await cocoSsd.load({base: 'mobilenet_v1'}); }
-    catch (e) { model = await cocoSsd.load({base: 'lite_mobilenet_v2'}); }
-    onModel();
-    return model;
-  } catch (e) { modelFail = true; onModel(); return null; }
+/* ---------- Juego: fresitas con paticas corriendo por el suelo ---------- */
+const F = T.fresas;
+let THREE = null;
+const CDN3 = ['https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js', 'https://unpkg.com/three@0.160.0/build/three.module.js'];
+const threeReady = (async () => {
+  for (const u of CDN3) { try { THREE = await import(u); return THREE; } catch (e) {} }
+  throw new Error('three');
+})();
+threeReady.catch(() => {});
+let arOk = false;
+const arCheck = (async () => {
+  try { arOk = !!(navigator.xr && await navigator.xr.isSessionSupported('immersive-ar')); } catch (e) { arOk = false; }
+  return arOk;
 })();
 
-/* ---------- Cámara ---------- */
-const video = $('cam');
-let stream = null, camOk = false;
-async function openCam(){
-  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error('nocam');
-  stream = await navigator.mediaDevices.getUserMedia({audio: false, video: {facingMode: {ideal: 'environment'}, width: {ideal: 1280}, height: {ideal: 720}}});
-  video.srcObject = stream;
-  try { await video.play(); } catch (e) {}
-  camOk = true; $('s-play').classList.remove('nocam');
+/* Dibuja una fresita 3D original con ojos, bracitos y paticas */
+const PROFILE = [[0, 0], [.08, .04], [.2, .15], [.32, .32], [.4, .5], [.43, .65], [.41, .8], [.33, .92], [.18, .99], [0, 1]];
+function radiusAt(h){ for (let i = 1; i < PROFILE.length; i++) { const [r1, h1] = PROFILE[i - 1], [r2, h2] = PROFILE[i]; if (h <= h2) return r1 + (r2 - r1) * (h - h1) / (h2 - h1); } return 0; }
+const MAT = {};
+function mats(){
+  if (MAT.red) return MAT;
+  const S = (c, r = .45) => new THREE.MeshStandardMaterial({color: c, roughness: r});
+  Object.assign(MAT, {red: S(0xe5383b, .38), seed: S(0xffe08a, .6), leaf: S(0x2d9d5b, .6), stem: S(0x1f7a44), white: S(0xffffff, .3), black: S(0x2b1720, .2),
+    cheek: S(0xff9aa8, .7), leg: S(0x3b1f2b, .6), shoe: S(0xffffff, .5), hat: S(0xb07a3f, .7), band: S(0xe5383b), bow: S(0xa855f7, .5),
+    shadow: new THREE.MeshBasicMaterial({color: 0x000000, transparent: true, opacity: .28, depthWrite: false})});
+  return MAT;
 }
-function stopCam(){ if (stream) stream.getTracks().forEach(t => t.stop()); stream = null; camOk = false; }
-document.addEventListener('visibilitychange', () => { if (!document.hidden && camOk) video.play().catch(() => {}); });
-
-/* ---------- Estado del juego ---------- */
-let idx = 0, phase = 'idle', hits = 0, searchT0 = 0, skipTimer = null, manual = false;
-let peekEl = null, cur = null, target = null;
-
-function paintSlots(){ for (let i = 0; i < N; i++) $('slot' + i).classList.toggle('ok', i < st.n); }
-
-async function startGame(){
-  show('play'); paintSlots();
-  try { await openCam(); $('nocam').hidden = true; }
-  catch (e) { $('nocam').hidden = false; return; }
-  begin();
-}
-function begin(){
-  if (st.n >= N) return toFinal();
-  idx = st.n;
-  manual = !camOk || modelFail;
-  if (!model && !manual) {
-    $('cargando').hidden = false;
-    setTimeout(() => { if (!model && phase === 'search' && !manual) { $('cargando').hidden = true; manual = true; searchCard(); } }, 60000);
+function makeFresa(v){
+  const m = mats(), g = new THREE.Group(), L = .45;
+  const add = (geo, mat, x, y, z, parent = g) => { const o = new THREE.Mesh(geo, mat); o.position.set(x, y, z); parent.add(o); return o; };
+  const body = add(new THREE.LatheGeometry(PROFILE.map(([r, h]) => new THREE.Vector2(r, h)), 28), m.red, 0, L, 0);
+  const seedG = new THREE.SphereGeometry(.022, 6, 5);
+  for (let h = .16; h < .88; h += .1) for (let a = 0; a < 6.28; a += .62) {
+    const aa = a + h * 3; const fa = Math.atan2(Math.sin(aa), Math.cos(aa));
+    if (Math.abs(fa) < .75 && h > .42) continue;
+    const r = radiusAt(h) + .004; const s = add(seedG, m.seed, r * Math.sin(aa), L + h, r * Math.cos(aa)); s.scale.set(1, 1.5, .6); s.lookAt(0, L + h, 0);
   }
-  searchCard();
-}
-function onModel(){
-  $('cargando').hidden = true;
-  if (modelFail && phase === 'search') { manual = true; searchCard(); }
-}
-
-function searchCard(){
-  const m = M[idx];
-  phase = 'search'; hits = 0; searchT0 = Date.now();
-  $('s-play').classList.remove('found');
-  $('card').innerHTML = `<div class="who">${esc(m.fresa)} se escondió cerca de</div>
-    <h2>${esc(m.objeto)}</h2><p class="pista">${esc(m.pista)}</p>
-    ${manual ? '' : `<div class="estado"><span class="radar"></span><span>${esc(T.juego.buscando)}<span class="dots"></span></span></div>`}
-    <div class="acciones">${manual ? `<button class="go" id="b-manual">${esc(T.juego.manual)}</button>` : ''}<button class="soft" id="b-skip" hidden>${esc(T.juego.saltar)}</button></div>`;
-  clearTimeout(skipTimer);
-  skipTimer = setTimeout(() => { const b = $('b-skip'); if (b && phase === 'search' && !manual) b.hidden = false; }, 25000);
-  if (!manual) runDetect();
-}
-
-/* La cámara se copia a un lienzo con el mismo recorte que se ve en pantalla.
-   Así la caja que encuentra el detector coincide exacto con lo que ella ve. */
-const shot = document.createElement('canvas'), shotG = shot.getContext('2d', {willReadFrequently: true});
-let view = null;
-function grab(){
-  const W = innerWidth, H = innerHeight, vw = video.videoWidth, vh = video.videoHeight;
-  if (!vw || !vh) return false;
-  const s = Math.max(W / vw, H / vh);            /* escala del modo "cover" */
-  const sw = W / s, sh = H / s;                   /* parte del video visible */
-  const sx = (vw - sw) / 2, sy = (vh - sh) / 2;
-  const k = Math.min(1, 480 / Math.max(sw, sh)); /* tamaño de trabajo */
-  shot.width = Math.round(sw * k); shot.height = Math.round(sh * k);
-  shotG.drawImage(video, sx, sy, sw, sh, 0, 0, shot.width, shot.height);
-  view = {W, H, f: W / shot.width};
-  return true;
-}
-function toScreen(bb){
-  const f = view.f;
-  return {x: bb[0] * f, y: bb[1] * f, w: bb[2] * f, h: bb[3] * f, W: view.W, H: view.H};
-}
-function anchorFor(r){
-  const topMin = 150, cardTop = $('card').getBoundingClientRect().top - 10;
-  const cx = Math.min(Math.max(r.x + r.w / 2, 60), r.W - 60);
-  if (r.y > topMin && r.y < cardTop) return {x: cx, y: r.y, rot: 0};
-  const sy = Math.min(Math.max(r.y + r.h * .4, topMin + 40), cardTop - 40);
-  if (r.x + r.w < r.W - 70) return {x: r.x + r.w, y: sy, rot: 90};
-  if (r.x > 70) return {x: r.x, y: sy, rot: -90};
-  return {x: cx, y: Math.min(Math.max(r.y + r.h * .45, topMin), cardTop), rot: 0};
+  const eyeG = new THREE.SphereGeometry(.085, 14, 10), pupG = new THREE.SphereGeometry(.046, 10, 8);
+  for (const sx of [-1, 1]) {
+    add(eyeG, m.white, sx * .13, L + .66, .385);
+    const p = add(pupG, m.black, sx * .13, L + .665, .455); if (v === 2) p.scale.set(1, .25, 1);
+    const ch = add(new THREE.SphereGeometry(.06, 10, 8), m.cheek, sx * .25, L + .54, .35); ch.scale.set(1, .55, .4);
+  }
+  const mouth = add(new THREE.TorusGeometry(.05, .014, 6, 12, Math.PI), m.black, 0, L + .55, .41); mouth.rotation.z = Math.PI;
+  const leafG = new THREE.ConeGeometry(.1, .36, 8);
+  for (let k = 0; k < 6; k++) { const pv = new THREE.Group(); pv.position.y = L + .97; pv.rotation.y = k * Math.PI / 3; g.add(pv); const lf = add(leafG, m.leaf, 0, 0, .16, pv); lf.rotation.x = 1.75; lf.scale.set(1, 1, .35); }
+  add(new THREE.CylinderGeometry(.03, .035, .2, 6), m.stem, 0, L + 1.06, 0);
+  if (v === 1) { add(new THREE.CylinderGeometry(.34, .34, .03, 20), m.hat, 0, L + 1.02, 0); add(new THREE.CylinderGeometry(.19, .21, .2, 20), m.hat, 0, L + 1.13, 0); add(new THREE.CylinderGeometry(.212, .212, .05, 20), m.band, 0, L + 1.06, 0); }
+  if (v === 4) { for (const sx of [-1, 1]) { const b = add(new THREE.SphereGeometry(.1, 10, 8), m.bow, .12 + sx * .1, L + 1.02, .12); b.scale.set(1, .7, .5); } add(new THREE.SphereGeometry(.05, 8, 6), m.bow, .12, L + 1.02, .14); }
+  const limbs = {legs: [], arms: []};
+  const legG = new THREE.CylinderGeometry(.035, .035, .4, 6), shoeG = new THREE.SphereGeometry(.1, 10, 8), armG = new THREE.CylinderGeometry(.028, .028, .3, 6), handG = new THREE.SphereGeometry(.06, 8, 6);
+  for (const sx of [-1, 1]) {
+    const hip = new THREE.Group(); hip.position.set(sx * .15, L + .06, 0); g.add(hip);
+    add(legG, m.leg, 0, -.2, 0, hip); const sh = add(shoeG, m.shoe, 0, -.42, .05, hip); sh.scale.set(.9, .6, 1.3);
+    limbs.legs.push(hip);
+    const sho = new THREE.Group(); sho.position.set(sx * .4, L + .55, 0); sho.rotation.z = sx * .7; g.add(sho);
+    add(armG, m.leg, 0, -.15, 0, sho); add(handG, m.shoe, 0, -.31, 0, sho);
+    limbs.arms.push(sho);
+  }
+  const shadow = new THREE.Mesh(new THREE.CircleGeometry(.42, 20), m.shadow); shadow.rotation.x = -Math.PI / 2; shadow.position.y = .005;
+  return {g, body, limbs, shadow};
 }
 
-let detecting = false, recent = [];
-const MIN_SCORE = 0.6;
-function median(arr){ const a = arr.slice().sort((x, y) => x - y); return a[Math.floor(a.length / 2)]; }
-async function runDetect(){
-  if (detecting) return; detecting = true; recent = [];
-  while ((phase === 'search' || phase === 'peek') && !manual) {
-    if (!model || !camOk || video.readyState < 2 || document.hidden || !grab()) { await sleep(300); continue; }
-    let preds = [];
-    try { preds = await model.detect(shot, 10, 0.3); } catch (e) { await sleep(400); continue; }
-    const want = M[idx].clases, area = view.W * view.H;
-    const ok = preds.map(p => ({p, r: toScreen(p.bbox)}))
-      .filter(o => want.includes(o.p.class) && o.p.score >= (phase === 'peek' ? 0.45 : MIN_SCORE) && o.r.w * o.r.h > area * 0.02)
-      .sort((a, b) => b.p.score - a.p.score)[0];
-    recent.push(ok ? ok.r : null); if (recent.length > 5) recent.shift();
-    const seen = recent.filter(Boolean);
-    if (phase === 'search') {
-      /* Tiene que verlo en al menos 3 de las últimas 5 miradas */
-      if (seen.length >= 3) {
-        const r = {x: median(seen.map(o => o.x)), y: median(seen.map(o => o.y)), w: median(seen.map(o => o.w)), h: median(seen.map(o => o.h)), W: view.W, H: view.H};
-        phase = 'peek'; showPeek(anchorFor(r));
-      }
-    } else if (phase === 'peek' && target && seen.length >= 2) {
-      const r = {x: median(seen.map(o => o.x)), y: median(seen.map(o => o.y)), w: median(seen.map(o => o.w)), h: median(seen.map(o => o.h)), W: view.W, H: view.H};
-      const a = anchorFor(r);
-      /* Solo se mueve si el objeto de verdad se movió, para que no tiemble */
-      if (a.rot === target.rot && Math.hypot(a.x - target.x, a.y - target.y) > 18) { target.x = a.x; target.y = a.y; }
+/* Estado */
+let mode = null, renderer = null, scene = null, cam3 = null, xrSession = null, hitSource = null, refSpace = null;
+let fresas = [], area = null, playing = false, lastT = 0, popT = null, endT = null;
+const hud = $('hud');
+function slotsHTML(){ return F.map((f, i) => `<div class="slot" id="slot${i}"><div class="fr">${fresaSVG(i, {cara: false})}</div></div>`).join(''); }
+function paintSlots(){ for (let i = 0; i < N; i++) { const s = $('slot' + i); if (s) s.classList.toggle('ok', caught.has(i)); } }
+let caught = new Set();
+function msg(t){ const m = $('msg'); m.textContent = t || ''; m.hidden = !t; }
+
+function setupScene(){
+  scene = new THREE.Scene();
+  scene.add(new THREE.HemisphereLight(0xffffff, 0xd8c0ff, 2.4));
+  const d = new THREE.DirectionalLight(0xffffff, 1.6); d.position.set(.5, 2, 1); scene.add(d);
+  renderer = new THREE.WebGLRenderer({antialias: true, alpha: true});
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.setSize(innerWidth, innerHeight);
+  renderer.setClearColor(0x000000, 0);
+  $('gl').innerHTML = ''; $('gl').appendChild(renderer.domElement);
+  cam3 = new THREE.PerspectiveCamera(62, innerWidth / innerHeight, .02, 40);
+}
+function spawn(center, rMin, rMax, size, ring){
+  area = {c: center, rMin, rMax, ring};
+  fresas = [];
+  for (let i = 0; i < N; i++) {
+    if (caught.has(i)) continue;
+    const f = makeFresa(i); f.i = i; f.size = size;
+    f.g.scale.setScalar(size); f.shadow.scale.setScalar(size);
+    const p = pickSpot(); f.pos = p; f.target = pickSpot(); f.pause = Math.random() * 1.5; f.phase = Math.random() * 6; f.speed = (ring ? .55 : .3) * (.8 + Math.random() * .5);
+    f.g.position.copy(p); f.shadow.position.set(p.x, center.y + .003, p.z);
+    scene.add(f.g); scene.add(f.shadow); fresas.push(f);
+  }
+}
+function pickSpot(){
+  const a = Math.random() * Math.PI * 2, r = area.rMin + Math.random() * (area.rMax - area.rMin);
+  return new THREE.Vector3(area.c.x + Math.cos(a) * r, area.c.y, area.c.z + Math.sin(a) * r);
+}
+function animateFresas(dt, t){
+  for (const f of fresas) {
+    if (f.dead) continue;
+    const L = f.limbs;
+    if (f.jump != null) {
+      f.jump += dt; const k = f.jump / .8;
+      f.g.position.y = f.pos.y + Math.sin(Math.min(k, 1) * Math.PI) * f.size * 2.5 + k * f.size;
+      f.g.rotation.y += dt * 14; f.g.scale.setScalar(f.size * Math.max(.01, 1 - k * .9));
+      f.shadow.material = f.shadow.material; f.shadow.scale.setScalar(f.size * Math.max(.01, 1 - k));
+      if (k >= 1) { f.dead = true; scene.remove(f.g); scene.remove(f.shadow); }
+      continue;
     }
-    await sleep(120);
+    let moving = false;
+    if (f.pause > 0) { f.pause -= dt; }
+    else {
+      const dx = f.target.x - f.pos.x, dz = f.target.z - f.pos.z, d = Math.hypot(dx, dz);
+      if (d < .05) { f.target = pickSpot(); if (Math.random() < .55) f.pause = .8 + Math.random() * 1.8; }
+      else {
+        const s = Math.min(d, f.speed * dt); f.pos.x += dx / d * s; f.pos.z += dz / d * s; moving = true;
+        const want = Math.atan2(dx, dz); let diff = want - f.g.rotation.y; diff = Math.atan2(Math.sin(diff), Math.cos(diff)); f.g.rotation.y += diff * Math.min(1, dt * 10);
+      }
+    }
+    if (!moving && cam3) {
+      /* Quieta: mira hacia ella y saluda */
+      const cp = new THREE.Vector3(); (mode === 'ar' ? renderer.xr.getCamera() : cam3).getWorldPosition(cp);
+      const want = Math.atan2(cp.x - f.pos.x, cp.z - f.pos.z); let diff = want - f.g.rotation.y; diff = Math.atan2(Math.sin(diff), Math.cos(diff)); f.g.rotation.y += diff * Math.min(1, dt * 5);
+    }
+    const run = moving ? 1 : 0, w = t * (moving ? 16 : 6) + f.phase;
+    L.legs[0].rotation.x = Math.sin(w) * .9 * run; L.legs[1].rotation.x = -Math.sin(w) * .9 * run;
+    L.arms[0].rotation.x = -Math.sin(w) * .8 * run; L.arms[1].rotation.x = Math.sin(w) * .8 * run + (moving ? 0 : Math.sin(t * 9 + f.phase) * .5 - 1.6);
+    const hop = moving ? Math.abs(Math.sin(w)) * .08 * f.size : Math.abs(Math.sin(t * 3 + f.phase)) * .02 * f.size;
+    f.g.position.set(f.pos.x, f.pos.y + hop, f.pos.z);
+    f.body.rotation.z = moving ? Math.sin(w) * .06 : 0;
+    f.shadow.position.set(f.pos.x, area.c.y + .003, f.pos.z);
   }
-  detecting = false;
 }
-
-function showPeek(a){
-  clearTimeout(skipTimer);
-  $('s-play').classList.add('found');
-  for (const id of ['b-skip', 'b-manual']) { const el = $(id); if (el) el.hidden = true; }
-  const est = document.querySelector('#card .estado'); if (est) est.innerHTML = `<span>👀 ${esc(T.juego.tocala)}</span>`;
-  cur = {x: a.x, y: a.y}; target = {x: a.x, y: a.y, rot: a.rot};
-  const counter = a.rot ? ' hidden' : '';
-  peekEl = document.createElement('div'); peekEl.className = 'peek';
-  peekEl.innerHTML = `<div class="rot" style="transform:rotate(${a.rot}deg)"><div class="halo"></div><div class="clip" role="button" aria-label="Atrapar a la fresita"><div class="fr">${fresaSVG(idx)}</div></div><div class="hint"${counter}>¡Tócala!</div></div>`;
-  place(); $('layer').appendChild(peekEl);
-  peekEl.querySelector('.clip').addEventListener('pointerdown', catchIt, {once: true});
-  if (navigator.vibrate) navigator.vibrate(25);
-  requestAnimationFrame(follow);
+function viewCam(){ return mode === 'ar' ? renderer.xr.getCamera() : cam3; }
+function toPx(v3){ const c = viewCam(), p = v3.clone().project(c); return {x: (p.x + 1) / 2 * innerWidth, y: (1 - p.y) / 2 * innerHeight, front: p.z < 1}; }
+function center(f){ return new THREE.Vector3(f.pos.x, f.pos.y + f.size * .9, f.pos.z); }
+function tryCatchRay(ray){
+  let best = null, bd = 1e9;
+  for (const f of fresas) { if (f.dead || f.jump != null) continue; const c = center(f), d = ray.distanceToPoint(c); const lim = f.size * 1.4; if (d < lim && d < bd) { bd = d; best = f; } }
+  if (best) catchFresa(best);
 }
-function place(){ if (peekEl) { peekEl.style.left = cur.x + 'px'; peekEl.style.top = cur.y + 'px'; } }
-function follow(){
-  if (phase !== 'peek' || !peekEl) return;
-  cur.x += (target.x - cur.x) * .1; cur.y += (target.y - cur.y) * .1; place();
-  requestAnimationFrame(follow);
+function tryCatchPx(x, y){
+  let best = null, bd = 1e9;
+  for (const f of fresas) {
+    if (f.dead || f.jump != null) continue;
+    const p = toPx(center(f)); if (!p.front) continue;
+    const top = toPx(new THREE.Vector3(f.pos.x, f.pos.y + f.size * 1.6, f.pos.z));
+    const rad = Math.max(55, Math.abs(p.y - top.y) * 1.3), d = Math.hypot(p.x - x, p.y - y);
+    if (d < rad && d < bd) { bd = d; best = f; }
+  }
+  if (best) catchFresa(best);
 }
-function peekAlone(){
-  /* Se asoma solita (modo sin cámara o si no encuentra el objeto) */
-  const H = innerHeight, cardTop = $('card').getBoundingClientRect().top;
-  phase = 'peek';
-  showPeek({x: innerWidth / 2, y: Math.max(200, Math.min(H * .55, cardTop - 30)), rot: 0});
-}
-
-function catchIt(e){
-  if (phase !== 'peek') return;
-  phase = 'catch';
-  const fr = peekEl.querySelector('.fr'), r = fr.getBoundingClientRect();
-  const fly = document.createElement('div'); fly.className = 'flying fr';
-  fly.innerHTML = fresaSVG(idx, {feliz: true});
-  fly.style.left = r.left + 'px'; fly.style.top = r.top + 'px';
-  fly.style.width = r.width + 'px'; fly.style.height = r.height + 'px';
-  document.body.appendChild(fly);
-  peekEl.remove(); peekEl = null;
-  burst(r.left + r.width / 2, r.top + r.height / 3, 18);
+function catchFresa(f){
+  f.jump = 0; caught.add(f.i);
+  st.c = [...caught]; st.n = caught.size; save();
+  const p = toPx(center(f)); burst(p.x, p.y, 16, hud);
   if (navigator.vibrate) navigator.vibrate([20, 40, 30]);
-  const slot = $('slot' + idx).getBoundingClientRect();
-  const dx = slot.left + slot.width / 2 - (r.left + r.width / 2), dy = slot.top + slot.height / 2 - (r.top + r.height / 2);
-  const k = 38 / r.width, me = idx;
-  const anim = fly.animate([
-    {transform: 'translate(0,0) scale(1) rotate(0)'},
-    {transform: 'translate(0,-110px) scale(1.35) rotate(-12deg)', offset: .3},
-    {transform: 'translate(0,-90px) scale(1.25) rotate(360deg)', offset: .55},
-    {transform: `translate(${dx}px,${dy}px) scale(${k}) rotate(720deg)`}
-  ], {duration: calm ? 10 : 1300, easing: 'cubic-bezier(.45,0,.3,1)', fill: 'forwards'});
-  anim.onfinish = () => {
-    fly.remove();
-    st.n = me + 1; save(); paintSlots();
-    const s = $('slot' + me); s.classList.remove('pop'); void s.offsetWidth; s.classList.add('pop');
-    caughtCard(me);
-  };
+  paintSlots(); const s = $('slot' + f.i); if (s) { s.classList.remove('pop'); void s.offsetWidth; s.classList.add('pop'); }
+  const fr = F[f.i];
+  const pop = $('pop'); pop.innerHTML = `<b>¡Atrapaste a ${esc(fr.nombre)}!</b><span>“${esc(fr.frase)}”</span>`; pop.hidden = false;
+  clearTimeout(popT); popT = setTimeout(() => pop.hidden = true, 3200);
+  if (fresas.every(x => x.dead || x.jump != null)) { clearTimeout(endT); endT = setTimeout(() => { st.n = N; st.c = F.map((f, i) => i); save(); endPlay(true); }, 2600); }
 }
-function caughtCard(i){
-  const m = M[i], last = i + 1 >= N;
-  $('card').innerHTML = `<div class="atrapada"><div class="who">${i + 1} de ${N}</div><h2>¡Atrapaste a ${esc(m.fresa)}!</h2>
-    <p class="frase">“${esc(m.frase)}”</p><div class="acciones"><button class="go" id="b-next">${last ? 'Ver qué pasa' : 'Buscar la siguiente'}</button></div></div>`;
-  phase = 'caught';
+
+/* Flecha al borde que señala la fresita más cercana que no se ve */
+function arrow(){
+  const el = $('flecha'), c = viewCam(); let best = null, bd = 1e9;
+  const inv = c.matrixWorldInverse;
+  for (const f of fresas) {
+    if (f.dead || f.jump != null) continue;
+    const p = toPx(center(f));
+    if (p.front && p.x > 30 && p.x < innerWidth - 30 && p.y > 90 && p.y < innerHeight - 90) { el.hidden = true; return; }
+    const v = center(f).applyMatrix4(inv); const d = v.length(); if (d < bd) { bd = d; best = v; }
+  }
+  if (!best) { el.hidden = true; return; }
+  let ax = best.x, ay = best.y; if (best.z > 0 && Math.abs(ax) < .3) ax = ax < 0 ? -1 : 1;
+  const ang = Math.atan2(-ay, ax), W = innerWidth, H = innerHeight, mx = W / 2 - 50, my = H / 2 - 110;
+  const k = Math.min(mx / Math.abs(Math.cos(ang) || 1e-6), my / Math.abs(Math.sin(ang) || 1e-6));
+  el.style.left = (W / 2 + Math.cos(ang) * k) + 'px'; el.style.top = (H / 2 + Math.sin(ang) * k) + 'px';
+  el.querySelector('span').style.transform = `rotate(${ang}rad)`; el.hidden = false;
 }
-function burst(x, y, n){
+
+/* ---------- Modo realidad aumentada (WebXR, Chrome en Android) ---------- */
+async function startAR(){
+  await threeReady;
+  hud.hidden = false; hud.classList.add('ar');
+  let session;
+  try { session = await navigator.xr.requestSession('immersive-ar', {requiredFeatures: ['hit-test'], optionalFeatures: ['dom-overlay', 'local-floor'], domOverlay: {root: hud}}); }
+  catch (e) { hud.hidden = true; throw e; }
+  mode = 'ar'; xrSession = session; setupScene(); renderer.xr.enabled = true; renderer.xr.setReferenceSpaceType('local');
+  await renderer.xr.setSession(session);
+  refSpace = await session.requestReferenceSpace('local');
+  const viewer = await session.requestReferenceSpace('viewer');
+  hitSource = await session.requestHitTestSource({space: viewer});
+  const reticle = new THREE.Mesh(new THREE.RingGeometry(.07, .095, 32).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({color: 0xffffff, transparent: true, opacity: .85}));
+  reticle.matrixAutoUpdate = false; reticle.visible = false; scene.add(reticle);
+  hud.hidden = false; hud.classList.add('ar'); msg(T.juego.buscaSuelo);
+  let found = 0, spawned = false;
+  const ctrl = renderer.xr.getController(0); scene.add(ctrl);
+  const tmp = new THREE.Matrix4(), ray = new THREE.Ray();
+  ctrl.addEventListener('select', () => {
+    if (!spawned) return;
+    tmp.identity().extractRotation(ctrl.matrixWorld);
+    ray.origin.setFromMatrixPosition(ctrl.matrixWorld); ray.direction.set(0, 0, -1).applyMatrix4(tmp);
+    tryCatchRay(ray);
+  });
+  hud.addEventListener('beforexrselect', e => { if (e.target.closest('button')) e.preventDefault(); });
+  session.addEventListener('end', () => { if (playing) endPlay(false); });
+  playing = true; lastT = 0;
+  renderer.setAnimationLoop((t, frame) => {
+    const dt = lastT ? Math.min(.05, (t - lastT) / 1000) : 0; lastT = t;
+    if (frame && !spawned) {
+      const hits = frame.getHitTestResults(hitSource);
+      if (hits.length) {
+        const pose = hits[0].getPose(refSpace); reticle.visible = true; reticle.matrix.fromArray(pose.transform.matrix);
+        if (++found > 25) {
+          const p = new THREE.Vector3().setFromMatrixPosition(reticle.matrix);
+          spawn(p, .15, .9, .14, false); spawned = true; reticle.visible = false; msg(T.juego.listas); setTimeout(() => msg(''), 4000);
+        }
+      } else { reticle.visible = false; found = Math.max(0, found - 1); }
+    }
+    if (spawned) { animateFresas(dt, t / 1000); arrow(); }
+    renderer.render(scene, cam3);
+  });
+}
+
+/* ---------- Modo sencillo: la cámara de fondo y las fresitas a tu alrededor según hacia dónde gires el celular ---------- */
+let stream = null, ori = null, oriOff = null, oriListener = null;
+async function openCam(){
+  const video = $('cam');
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error('nocam');
+  stream = await navigator.mediaDevices.getUserMedia({audio: false, video: {facingMode: {ideal: 'environment'}}});
+  video.srcObject = stream; try { await video.play(); } catch (e) {}
+}
+function stopCam(){ if (stream) stream.getTracks().forEach(t => t.stop()); stream = null; }
+async function startGiro(){
+  await threeReady;
+  mode = 'giro'; show('play'); hud.hidden = false; hud.classList.remove('ar');
+  try { await openCam(); $('s-play').classList.remove('nocam'); } catch (e) { $('s-play').classList.add('nocam'); }
+  try { if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') await DeviceOrientationEvent.requestPermission(); } catch (e) {}
+  setupScene();
+  ori = null; oriOff = null;
+  oriListener = e => { if (e.alpha == null && e.beta == null) return; ori = {a: e.alpha || 0, b: e.beta || 0, g: e.gamma || 0}; if (oriOff == null) oriOff = ori.a; };
+  addEventListener('deviceorientation', oriListener);
+  cam3.position.set(0, 0, 0);
+  spawn(new THREE.Vector3(0, -1.3, 0), 1.3, 2.8, .2, true);
+  msg(T.juego.giro); setTimeout(() => msg(''), 5000);
+  renderer.domElement.addEventListener('pointerdown', e => tryCatchPx(e.clientX, e.clientY));
+  playing = true; lastT = 0;
+  const euler = new THREE.Euler(), q1 = new THREE.Quaternion(-Math.sqrt(.5), 0, 0, Math.sqrt(.5)), q0 = new THREE.Quaternion(), zee = new THREE.Vector3(0, 0, 1);
+  renderer.setAnimationLoop(t => {
+    const dt = lastT ? Math.min(.05, (t - lastT) / 1000) : 0; lastT = t;
+    if (ori) {
+      const D = Math.PI / 180, so = ((screen.orientation && screen.orientation.angle) || window.orientation || 0) * D;
+      euler.set(ori.b * D, (ori.a - oriOff) * D, -ori.g * D, 'YXZ');
+      const q = new THREE.Quaternion().setFromEuler(euler).multiply(q1).multiply(q0.setFromAxisAngle(zee, -so));
+      cam3.quaternion.slerp(q, .35);
+    } else { cam3.rotation.set(-.35, 0, 0); }
+    animateFresas(dt, t / 1000); arrow();
+    renderer.render(scene, cam3);
+  });
+}
+
+async function startPlay(sencillo){
+  caught = new Set(st.c || []); st.n = caught.size; $('top').innerHTML = slotsHTML(); paintSlots(); $('pop').hidden = true;
+  $('b-salir').textContent = T.juego.salir;
+  const b = $('b-start'); b.disabled = true; const old = b.textContent; b.textContent = 'Preparando...';
+  try {
+    await threeReady;
+    if (!sencillo && await arCheck) { try { await startAR(); return; } catch (e) { console.warn(e); } }
+    await startGiro();
+  } catch (e) { toast('No pude cargar el juego. Revisa el internet y vuelve a intentar.'); }
+  finally { b.disabled = false; b.textContent = old; }
+}
+function endPlay(won){
+  playing = false;
+  if (renderer) renderer.setAnimationLoop(null);
+  if (xrSession) { const s = xrSession; xrSession = null; s.end().catch(() => {}); }
+  if (oriListener) removeEventListener('deviceorientation', oriListener);
+  stopCam(); hud.hidden = true; $('flecha').hidden = true;
+  if (renderer) { renderer.dispose(); $('gl').innerHTML = ''; renderer = null; }
+  fresas = []; mode = null;
+  if (won || st.n >= N) toFinal(); else { show('intro'); $('b-start').textContent = st.n > 0 ? 'Seguir buscando' : T.intro.boton; }
+}
+addEventListener('resize', () => { if (renderer && mode === 'giro') { renderer.setSize(innerWidth, innerHeight); cam3.aspect = innerWidth / innerHeight; cam3.updateProjectionMatrix(); } });
+
+function burst(x, y, n, root = document.body){
   const icons = ['❤', '✨', '•', '❤', '✿'], colors = ['#e5383b', '#ff8fab', '#ffd23f', '#2d9d5b', '#fff'];
   for (let i = 0; i < n; i++) {
     const p = document.createElement('div'); p.className = 'part';
     p.textContent = icons[i % icons.length]; p.style.color = colors[i % colors.length];
     p.style.left = x + 'px'; p.style.top = y + 'px';
-    document.body.appendChild(p);
+    root.appendChild(p);
     const ang = Math.random() * Math.PI * 2, d = 60 + Math.random() * 110;
     p.animate([{transform: 'translate(-50%,-50%) scale(.6)', opacity: 1},
       {transform: `translate(calc(-50% + ${Math.cos(ang) * d}px),calc(-50% + ${Math.sin(ang) * d + 40}px)) scale(1.2)`, opacity: 0}],
@@ -461,8 +523,8 @@ function burst(x, y, n){
 
 /* ---------- Final ---------- */
 function toFinal(){
-  phase = 'done'; clearTimeout(skipTimer); stopCam();
-  $('fila').innerHTML = M.map((m, i) => `<div class="fr" style="animation-delay:${i * .12}s">${fresaSVG(i)}</div>`).join('');
+  stopCam();
+  $('fila').innerHTML = T.fresas.map((m, i) => `<div class="fr" style="animation-delay:${i * .12}s">${fresaSVG(i)}</div>`).join('');
   $('f-titulo').textContent = T.final.titulo; $('f-texto').textContent = T.final.texto; $('b-sorpresa').textContent = T.final.boton;
   show('final');
 }
@@ -593,19 +655,16 @@ async function enviarComprobante(btn){
 /* ---------- Botones ---------- */
 document.addEventListener('click', e => {
   const t = e.target.closest('button'); if (!t) return;
-  if (t.id === 'b-start') { st.n >= N ? toFinal() : startGame(); }
-  else if (t.id === 'b-retry') startGame();
-  else if (t.id === 'b-sin') { $('nocam').hidden = true; $('s-play').classList.add('nocam'); begin(); }
-  else if (t.id === 'b-skip' || t.id === 'b-manual') { if (phase === 'search') peekAlone(); }
-  else if (t.id === 'b-next') { if (st.n >= N) toFinal(); else { idx = st.n; searchCard(); } }
+  if (t.id === 'b-start') { st.n >= N ? toFinal() : startPlay(false); }
+  else if (t.id === 'b-sencillo') { st.n >= N ? toFinal() : startPlay(true); }
+  else if (t.id === 'b-salir') endPlay(false);
   else if (t.id === 'b-sorpresa') revelar();
   else if (t.id === 'b-share') enviarComprobante(t);
   else if (t.id === 'b-comp-x') $('comp').hidden = true;
 });
-addEventListener('resize', () => { if (phase === 'peek' && target && !camOk) { target.x = innerWidth / 2; } });
 
 /* Prueba rápida para Jorge: agrega #reiniciar al final del link para empezar de cero */
-if (location.hash === '#reiniciar') { st = {n: 0}; save(); history.replaceState(null, '', location.pathname); $('b-start').textContent = T.intro.boton; }
+if (location.hash === '#reiniciar') { st = {n: 0, c: []}; save(); history.replaceState(null, '', location.pathname); $('b-start').textContent = T.intro.boton; }
 </script>
 </body>
 </html>
