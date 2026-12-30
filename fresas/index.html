@@ -63,10 +63,11 @@ h1,h2,h3{margin:0;font-family:Fredoka,Nunito,sans-serif;line-height:1.05}
 #top .vidas.golpe{animation:golpe .5s}
 @keyframes golpe{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
 #pop.malo b{color:#7b3fa0}
-#perdiste{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(43,23,32,.55);pointer-events:auto}
-#perdiste>div{background:#fff;border-radius:24px;padding:22px;text-align:center;width:min(340px,86%)}
-#perdiste h2{color:var(--fresa);font-size:28px;margin-bottom:6px}
-#perdiste p{margin:0 0 14px}
+#top .nivel{background:var(--fresa);color:#fff;border-radius:999px;padding:4px 12px;font:700 15px Fredoka,sans-serif}
+.caja{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(43,23,32,.55);pointer-events:auto}
+#perdiste>div,#nivelOk>div{background:#fff;border-radius:24px;padding:22px;text-align:center;width:min(340px,86%)}
+#perdiste h2,#nivelOk h2{color:var(--fresa);font-size:28px;margin-bottom:6px}
+#perdiste p,#nivelOk p{margin:0 0 14px}
 #top .slot{width:46px;height:50px;border-radius:16px;background:rgba(255,255,255,.25);display:grid;place-items:center}
 #top .slot .fr{width:34px;height:38px;filter:grayscale(1) brightness(1.6);opacity:.45}
 #top .slot.ok{background:rgba(255,255,255,.92)}
@@ -104,7 +105,18 @@ h1,h2,h3{margin:0;font-family:Fredoka,Nunito,sans-serif;line-height:1.05}
 .vale::after{content:"";position:absolute;inset:0;border-radius:26px;background:radial-gradient(circle at var(--gx) var(--gy),rgba(255,255,255,.55),transparent 45%);mix-blend-mode:soft-light;pointer-events:none}
 @keyframes entra{from{transform:scale(.4) rotate(-8deg);opacity:0}}
 .vale .gotas{display:block;width:calc(100% + 44px);margin:0 -22px;height:54px}
-.vale .arte{width:150px;height:166px;margin:-6px auto 4px}
+.vale .tazon{width:250px;max-width:100%;margin:-4px auto 2px}
+.vale .tazon svg{display:block;width:100%;height:auto;overflow:visible}
+.nada{animation:nada 1.6s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
+.n2{animation-delay:-.5s}.n3{animation-delay:-1.1s}
+@keyframes nada{0%,100%{transform:translateY(6px) rotate(-6deg)}50%{transform:translateY(-6px) rotate(6deg)}}
+.salta{animation:salta2 2.4s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
+@keyframes salta2{0%,100%{transform:translateY(70px) rotate(0)}15%{transform:translateY(70px)}45%{transform:translateY(-8px) rotate(200deg)}70%{transform:translateY(70px) rotate(360deg)}}
+.gotas{animation:gotas 2.4s ease-out infinite;opacity:0}
+@keyframes gotas{0%,62%{opacity:0;transform:translateY(10px)}72%{opacity:1;transform:translateY(-14px)}90%{opacity:0;transform:translateY(4px)}100%{opacity:0}}
+.vale .hoy{font:700 17px Fredoka,sans-serif;color:var(--fresa);margin:0 0 6px}
+label.evid{display:inline-flex;align-items:center;justify-content:center;cursor:pointer;margin-top:14px}
+.vh{position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0}
 .vale .por{font:600 15px Fredoka,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
 .vale h2{font-size:clamp(30px,9vw,40px);color:var(--cacao);margin:4px 0 10px}
 .vale .letra{font-size:14px;color:var(--muted);margin:0 0 16px}
@@ -114,10 +126,10 @@ h1,h2,h3{margin:0;font-family:Fredoka,Nunito,sans-serif;line-height:1.05}
 #s-vale .msg{color:#ffe9dc;margin:22px 4px 16px;text-align:center}
 #s-vale .share{text-align:center}
 .brillo{position:fixed;pointer-events:none;z-index:31;font-size:20px}
-#comp{position:fixed;inset:0;z-index:40;background:rgba(43,23,32,.88);display:flex;align-items:center;justify-content:center;padding:20px;overflow:auto}
-#comp>div{background:#fff;border-radius:20px;padding:16px;text-align:center;max-width:420px}
-#comp img{width:100%;border-radius:12px;display:block}
-#comp p{margin:12px 0}
+#comp,#evid{position:fixed;inset:0;z-index:40;background:rgba(43,23,32,.88);display:flex;align-items:center;justify-content:center;padding:20px;overflow:auto}
+#comp>div,#evid>div{background:#fff;border-radius:20px;padding:16px;text-align:center;max-width:420px}
+#comp img,#evid img{max-height:55vh;object-fit:contain;width:100%;border-radius:12px;display:block}
+#comp p,#evid p{margin:12px 0}
 #comp a{color:var(--fresa2);font-weight:800}
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:50;background:var(--ink);color:#fff;padding:10px 16px;border-radius:14px;font-size:15px;max-width:90%;text-align:center}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important}}
@@ -146,7 +158,8 @@ h1,h2,h3{margin:0;font-family:Fredoka,Nunito,sans-serif;line-height:1.05}
   <div id="flecha" hidden><span>➜</span><b>Por aquí</b></div>
   <div id="msg" hidden></div>
   <div id="pop" hidden></div>
-  <div id="perdiste" hidden><div><h2 id="t-perdiste"></h2><p id="t-perdiste2"></p><button class="go" id="b-otra"></button></div></div>
+  <div id="nivelOk" class="caja" hidden><div><h2 id="t-nivelOk"></h2><p id="t-nivelOk2"></p><button class="go" id="b-nivel"></button></div></div>
+  <div id="perdiste" class="caja" hidden><div><h2 id="t-perdiste"></h2><p id="t-perdiste2"></p><button class="go" id="b-otra"></button></div></div>
   <button class="soft" id="b-salir">Salir</button>
 </div>
 
@@ -163,9 +176,10 @@ h1,h2,h3{margin:0;font-family:Fredoka,Nunito,sans-serif;line-height:1.05}
 
 <div id="cortina"><svg viewBox="0 0 400 800" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="gc" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a1c0c"/><stop offset="1" stop-color="#6b3a1f"/></linearGradient></defs><path fill="url(#gc)" d="M0 0H400V700C390 700 388 760 372 760S356 690 340 690 322 735 300 735 286 680 262 680 246 790 226 790 206 700 186 700 170 740 148 740 130 690 110 690 96 770 76 770 60 705 40 705 22 745 0 735Z"/></svg></div>
 <div id="comp" hidden><div><img id="comp-img" alt="Comprobante del vale"><p>Mantén presionada la imagen para guardarla y luego mándasela a Jorge por WhatsApp.</p><a id="comp-dl" download="vale-fresitas.jpg">Descargar imagen</a><br><br><button class="soft" id="b-comp-x">Cerrar</button></div></div>
+<div id="evid" hidden><div><img id="evid-img" alt="Evidencia"><p id="evid-txt"></p><button class="go" id="b-evid-send"></button><p id="evid-tip" hidden>Mantén presionada la foto para guardarla y luego mándasela a Jorge por WhatsApp. <a id="evid-dl" download="evidencia-fresas.jpg">Descargar</a></p><button class="soft" id="b-evid-x">Cerrar</button></div></div>
 <div id="toast" hidden></div>
 
-<script src="textos.js?v=7"></script>
+<script src="textos.js?v=8"></script>
 <script>
 const T = window.TEXTOS, N = T.meta || 12;
 const $ = id => document.getElementById(id);
@@ -224,6 +238,8 @@ $('t-titulo').textContent = T.intro.titulo;
 $('t-texto').textContent = T.intro.texto;
 $('t-sorpresa').textContent = T.intro.sorpresa;
 $('t-permiso').textContent = T.intro.permiso;
+$('evid-txt').textContent = T.final.evidenciaTexto; $('b-evid-send').textContent = T.final.botonEnviarEvidencia;
+$('t-nivelOk').textContent = T.juego.nivelOk; $('t-nivelOk2').textContent = T.juego.nivelOk2; $('b-nivel').textContent = T.juego.botonNivel;
 $('t-perdiste').textContent = T.juego.sinVidas; $('t-perdiste2').textContent = T.juego.sinVidas2; $('b-otra').textContent = T.juego.otraVez;
 $('b-start').textContent = T.intro.boton;
 
@@ -315,11 +331,12 @@ function fresaGeo(v){
   const inv = new THREE.Matrix4();
   for (const ch of t.g.children) {
     if (ch.isMesh) body.push({mesh: ch, rel: ch.matrixWorld.clone()});
+    else if (t.limbs.arms.includes(ch)) ch.traverse(x => { if (x.isMesh) body.push({mesh: x, rel: x.matrixWorld.clone()}); });
     else if (limbsSet.has(ch)) { inv.copy(ch.matrixWorld).invert(); const dst = t.limbs.legs.includes(ch) ? leg : arm; ch.traverse(x => { if (x.isMesh) dst.push({mesh: x, rel: inv.clone().multiply(x.matrixWorld)}); }); }
     else ch.traverse(x => { if (x.isMesh) body.push({mesh: x, rel: x.matrixWorld.clone()}); });
   }
   GEO.body[v] = mergeInto(body);
-  if (!GEO.leg) { GEO.leg = mergeInto(leg.slice(0, leg.length / 2)); GEO.arm = mergeInto(arm.slice(0, arm.length / 2)); }
+  if (!GEO.leg) GEO.leg = mergeInto(leg.slice(0, leg.length / 2));
   t.g.traverse(x => { if (x.isMesh) x.geometry.dispose(); });
   return GEO.body[v];
 }
@@ -329,18 +346,18 @@ function makeFresa(v){
   const limbs = {legs: [], arms: []};
   for (const sx of [-1, 1]) {
     const hip = new THREE.Group(); hip.position.set(sx * .15, L + .06, 0); hip.add(new THREE.Mesh(GEO.leg, SHARED.mat)); g.add(hip); limbs.legs.push(hip);
-    const sho = new THREE.Group(); sho.position.set(sx * .4, L + .55, 0); sho.rotation.z = sx * .7; sho.add(new THREE.Mesh(GEO.arm, SHARED.mat)); g.add(sho); limbs.arms.push(sho);
   }
   const shadow = new THREE.Mesh(SHARED.shadowGeo, SHARED.shadowMat); shadow.position.y = .005;
   return {g, body, limbs, shadow};
 }
 
-/* Otras frutas que se mezclan para despistar (uva y banano), también originales */
+/* Otros personajes (todos originales): uva y banano (trampas del nivel 1), brócoli y zanahoria (trampas del nivel 2),
+   chocolatina (lo que se atrapa en el nivel 2) y corazón (vida extra) */
 function buildFruta(kind){
   const m = mats(), g = new THREE.Group(), L = .45;
   const add = (geo, mat, x, y, z) => { const o = new THREE.Mesh(geo, mat); o.position.set(x, y, z); g.add(o); return o; };
   const C = (c) => new THREE.MeshStandardMaterial({color: c});
-  let eyeY, eyeZ, eyeX = .12;
+  let eyeY, eyeZ, eyeX = .12, picaro = true;
   if (kind === 'uva') {
     const uva = C(0x7b3fa0), sph = new THREE.SphereGeometry(.17, 8, 6);
     const pts = [[0, .2, 0], [-.16, .38, .05], [.16, .38, .05], [0, .4, -.14], [-.27, .6, 0], [0, .6, .14], [.27, .6, 0], [-.13, .62, -.18], [.13, .62, -.18], [-.15, .82, .06], [.15, .82, .06], [0, .84, -.12]];
@@ -348,16 +365,41 @@ function buildFruta(kind){
     add(new THREE.CylinderGeometry(.03, .03, .2, 5), m.stem, 0, L + .9, 0);
     const lf = add(new THREE.ConeGeometry(.1, .3, 5), m.leaf, .12, L + .92, 0); lf.rotation.z = -1.2; lf.scale.set(1, 1, .3);
     eyeY = L + .55; eyeZ = .26;
-  } else {
+  } else if (kind === 'banano') {
     const curve = new THREE.CatmullRomCurve3([new THREE.Vector3(-.42, .95, 0), new THREE.Vector3(-.3, .45, .05), new THREE.Vector3(0, .25, .08), new THREE.Vector3(.3, .45, .05), new THREE.Vector3(.42, .95, 0)]);
     const tube = new THREE.Mesh(new THREE.TubeGeometry(curve, 14, .16, 7, false), C(0xffd23f)); tube.position.y = L - .2; g.add(tube);
     for (const sx of [-1, 1]) { const tip = add(new THREE.SphereGeometry(.06, 5, 4), C(0x6b4a1f), sx * .42, L + .76, 0); tip.scale.set(1, 1.6, 1); }
     eyeY = L + .32; eyeZ = .22; eyeX = .09;
+  } else if (kind === 'brocoli') {
+    add(new THREE.CylinderGeometry(.13, .17, .45, 7), C(0x9ccc65), 0, L + .22, 0);
+    const flor = C(0x2e7d32), sph = new THREE.SphereGeometry(.2, 7, 5);
+    for (const [x, y, z] of [[0, .72, 0], [-.22, .6, .05], [.22, .6, .05], [0, .6, -.2], [-.14, .78, -.12], [.14, .78, -.12], [0, .58, .2]]) add(sph, flor, x, L + y, z);
+    eyeY = L + .3; eyeZ = .155; eyeX = .07;
+  } else if (kind === 'zanahoria') {
+    const cono = add(new THREE.ConeGeometry(.24, .95, 9), C(0xf57c00), 0, L + .45, 0); cono.rotation.x = Math.PI;
+    for (let k = 0; k < 4; k++) { const h = add(new THREE.ConeGeometry(.05, .35, 4), m.leaf, Math.cos(k * 1.6) * .06, L + 1.05, Math.sin(k * 1.6) * .06); h.rotation.z = (k - 1.5) * .35; }
+    eyeY = L + .62; eyeZ = .17; eyeX = .08;
+  } else if (kind === 'choco') {
+    picaro = false;
+    add(new THREE.BoxGeometry(.6, .78, .2), C(0x5a2e1a), 0, L + .42, 0);
+    const cuad = C(0x7a4426), bx = new THREE.BoxGeometry(.24, .2, .05);
+    for (const y of [.68, .45]) for (const x of [-.14, .14]) add(bx, cuad, x, L + y, .11);
+    add(new THREE.BoxGeometry(.64, .34, .24), C(0xc1121f), 0, L + .17, 0);
+    add(new THREE.BoxGeometry(.65, .05, .25), C(0xffc94a), 0, L + .33, 0);
+    eyeY = L + .58; eyeZ = .14; eyeX = .12;
+    for (const sx of [-1, 1]) { const ch = add(new THREE.SphereGeometry(.05, 6, 4), m.cheek, sx * .2, L + .48, .13); ch.scale.set(1, .6, .4); }
+  } else if (kind === 'corazon') {
+    picaro = false;
+    const rosa = C(0xff3b6b);
+    for (const sx of [-1, 1]) add(new THREE.SphereGeometry(.26, 10, 8), rosa, sx * .2, L + .72, 0);
+    const p = add(new THREE.ConeGeometry(.42, .62, 12), rosa, 0, L + .38, 0); p.rotation.x = Math.PI;
+    add(new THREE.SphereGeometry(.07, 6, 5), m.white, -.24, L + .86, .2);
+    eyeY = L + .62; eyeZ = .27; eyeX = .12;
   }
   const eyeG = new THREE.SphereGeometry(.075, 8, 6), pupG = new THREE.SphereGeometry(.04, 6, 5);
   for (const sx of [-1, 1]) { add(eyeG, m.white, sx * eyeX, eyeY, eyeZ); add(pupG, m.black, sx * eyeX, eyeY, eyeZ + .055); }
-  /* cejas pícaras: estas frutas vienen a molestar */
-  for (const sx of [-1, 1]) { const b = add(new THREE.BoxGeometry(.11, .022, .02), m.black, sx * eyeX, eyeY + .1, eyeZ + .04); b.rotation.z = sx * .35; }
+  if (picaro) for (const sx of [-1, 1]) { const b = add(new THREE.BoxGeometry(.11, .022, .02), m.black, sx * eyeX, eyeY + .1, eyeZ + .04); b.rotation.z = sx * .35; }
+  else { const mo = add(new THREE.TorusGeometry(.045, .013, 4, 8, Math.PI), m.black, 0, eyeY - .11, eyeZ + .02); mo.rotation.z = Math.PI; }
   return g;
 }
 function frutaGeo(kind){
@@ -379,18 +421,23 @@ function makeFruta(kind){
 }
 
 /* Estado */
-const META = N;                 /* cuántas fresas hay que atrapar */
-const EN_PISO = 7;              /* fresas corriendo al mismo tiempo */
-const OTRAS = ['uva', 'banano', 'uva', 'banano', 'uva', 'banano'];
+const NIVELES = [
+  {premio: 'fresa', trampas: ['uva', 'banano'], meta: (T.niveles && T.niveles[0].meta) || 10},
+  {premio: 'choco', trampas: ['brocoli', 'zanahoria'], meta: (T.niveles && T.niveles[1].meta) || 10}
+];
+const EN_PISO = 17;             /* premios corriendo al mismo tiempo */
+const N_TRAMPAS = 6;            /* trampas corriendo */
 const VIDAS = 3;
 const ARKEY = 'fresitas-ar';
 let arMalo = false;
 try { if (localStorage.getItem(ARKEY) === 'probando') { arMalo = true; localStorage.removeItem(ARKEY); } } catch (e) {}
 let mode = null, renderer = null, scene = null, cam3 = null, xrSession = null, hitSource = null, refSpace = null;
-let fresas = [], area = null, playing = false, lastT = 0, popT = null, endT = null, trollT = 0;
-let atrapadas = 0, vidas = VIDAS, nacidas = 0, perdido = false, cfg = null;
+let fresas = [], area = null, playing = false, lastT = 0, popT = null, endT = null, trollT = 0, corazonT = 0;
+let nivel = 0, atrapadas = 0, vidas = VIDAS, nacidas = 0, perdido = false, pausa = false, cfg = null, regaloCorazon = false;
 const hud = $('hud');
-function topHTML(){ return `<div class="cuenta"><span class="fr">${fresaSVG(0, {cara: false})}</span><b id="cuenta">0</b>/${META}</div><div class="vidas" id="vidas"></div>`; }
+const NIV = () => NIVELES[nivel];
+function chocoSVG(){ return '<svg viewBox="0 0 40 44" aria-hidden="true"><rect x="5" y="2" width="30" height="40" rx="5" fill="#5a2e1a"/><rect x="9" y="6" width="10" height="9" rx="2" fill="#7a4426"/><rect x="21" y="6" width="10" height="9" rx="2" fill="#7a4426"/><rect x="9" y="17" width="10" height="9" rx="2" fill="#7a4426"/><rect x="21" y="17" width="10" height="9" rx="2" fill="#7a4426"/><rect x="4" y="28" width="32" height="15" rx="4" fill="#c1121f"/><rect x="4" y="27" width="32" height="3" fill="#ffc94a"/></svg>'; }
+function topHTML(){ return `<div class="cuenta"><span class="fr">${NIV().premio === 'fresa' ? fresaSVG(0, {cara: false}) : chocoSVG()}</span><b id="cuenta">0</b>/${NIV().meta}</div><div class="vidas" id="vidas"></div><div class="nivel">${esc(T.juego.nivel)} ${nivel + 1}</div>`; }
 function pintarTop(){
   const c = $('cuenta'); if (c) c.textContent = atrapadas;
   const v = $('vidas'); if (v) v.innerHTML = Array.from({length: VIDAS}, (x, i) => `<span class="${i < vidas ? 'on' : 'off'}">❤</span>`).join('');
@@ -408,53 +455,69 @@ function setupScene(){
   $('gl').innerHTML = ''; $('gl').appendChild(renderer.domElement);
   cam3 = new THREE.PerspectiveCamera(62, innerWidth / innerHeight, .02, 40);
 }
-function pickSpot(){
-  const a = Math.random() * Math.PI * 2, r = area.rMin + Math.random() * (area.rMax - area.rMin);
-  return new THREE.Vector3(area.c.x + Math.cos(a) * r, area.c.y, area.c.z + Math.sin(a) * r);
+/* Escoge un punto libre: prueba varios y se queda con el más alejado de los demás, para que se repartan */
+function pickSpot(self){
+  const cp = TMP.cp; let best = null, bs = -1;
+  for (let k = 0; k < 5; k++) {
+    const a = Math.random() * Math.PI * 2, r = area.rMin + Math.sqrt(Math.random()) * (area.rMax - area.rMin);
+    const x = area.c.x + Math.cos(a) * r, z = area.c.z + Math.sin(a) * r;
+    let near = 9;
+    if (cp && Math.hypot(x - cp.x, z - cp.z) < area.lejos) near = -1;
+    else for (const o of fresas) { if (o === self || o.dead) continue; const d = Math.hypot(o.target ? o.target.x - x : 9, o.target ? o.target.z - z : 9); if (d < near) near = d; }
+    if (near > bs) { bs = near; best = [x, z]; }
+  }
+  return new THREE.Vector3(best[0], area.c.y, best[1]);
 }
 function seguir(p, dt){
   if (!area) return;
   const c = area.c, d = Math.hypot(p.x - c.x, p.z - c.z);
-  if (d > .15) { const k = Math.min(1, dt * 2.5); c.x += (p.x - c.x) * k; c.z += (p.z - c.z) * k; c.y += (p.y - c.y) * k; }
-  /* Las que quedaron lejos salen corriendo hacia donde ella mira */
+  if (d > area.rMax * .5) { const k = Math.min(1, dt * 1.2); c.x += (p.x - c.x) * k; c.z += (p.z - c.z) * k; c.y += (p.y - c.y) * k; }
+  /* Solo las que quedaron muy lejos buscan un sitio nuevo, cada una por su lado */
   for (const f of fresas) {
     if (f.dead || f.jump != null) continue;
     f.pos.y = c.y;
-    if (Math.hypot(f.target.x - c.x, f.target.z - c.z) > area.rMax * 1.2) { f.target = pickSpot(); f.pause = 0; }
+    if (Math.hypot(f.pos.x - c.x, f.pos.z - c.z) > area.rMax * 1.5 && Math.hypot(f.target.x - c.x, f.target.z - c.z) > area.rMax) { f.target = pickSpot(f); f.pause = 0; }
   }
 }
 function addObj(kind, v){
   const f = kind === 'fresa' ? makeFresa(v) : makeFruta(kind);
-  f.kind = kind; f.v = v; f.size = cfg.size * (kind === 'fresa' ? 1 : 1.1);
+  f.kind = kind; f.v = v; f.premio = kind === NIV().premio;
+  f.size = cfg.size * (kind === 'corazon' ? 1.05 : f.premio ? 1 : 1.1);
   f.g.scale.setScalar(f.size); f.shadow.scale.setScalar(f.size);
-  f.pos = pickSpot(); f.target = pickSpot(); f.pause = 0; f.phase = Math.random() * 6;
-  f.speed = cfg.speed * (.85 + Math.random() * .45) * (kind === 'fresa' ? 1 : 1.1);
+  f.pos = pickSpot(f); f.target = pickSpot(f); f.pause = 0; f.phase = Math.random() * 6;
+  f.speed = cfg.speed * (.8 + Math.random() * .5) * (kind === 'corazon' ? .55 : f.premio ? 1 : 1.1);
   f.g.position.copy(f.pos); scene.add(f.g); scene.add(f.shadow); fresas.push(f);
   return f;
 }
-function nuevaFresa(){ if (atrapadas + vivas() < META) { addObj('fresa', nacidas % 5); nacidas++; } }
-function vivas(){ return fresas.filter(f => f.kind === 'fresa' && !f.dead && f.jump == null).length; }
+function nuevoPremio(){ if (vivas() < EN_PISO && atrapadas < NIV().meta) { addObj(NIV().premio, nacidas % 5); nacidas++; } }
+function vivas(){ return fresas.filter(f => f.premio && !f.dead && f.jump == null).length; }
+function hayCorazon(){ return fresas.some(f => f.kind === 'corazon' && !f.dead && f.jump == null); }
 function spawnTodo(center, c){
-  cfg = c; area = {c: center, rMin: c.rMin, rMax: c.rMax};
+  if (c) cfg = c;
+  area = {c: center, rMin: cfg.rMin, rMax: cfg.rMax, lejos: cfg.lejos};
   for (const f of fresas) { scene.remove(f.g); scene.remove(f.shadow); }
-  fresas = []; nacidas = 0;
-  for (let i = 0; i < EN_PISO; i++) nuevaFresa();
-  for (const k of OTRAS) addObj(k, 0);
+  fresas = []; nacidas = 0; regaloCorazon = false; corazonT = 8 + Math.random() * 10;
+  for (let i = 0; i < EN_PISO; i++) nuevoPremio();
+  for (let i = 0; i < N_TRAMPAS; i++) addObj(NIV().trampas[i % 2], 0);
 }
 function animateFresas(dt, t){
   const cp = TMP.cp; viewCam().getWorldPosition(cp);
-  /* De vez en cuando una fruta se atraviesa a propósito delante de una fresa */
+  if (pausa) return;
+  /* Corazones: uno de regalo cuando le queda 1 vida, y de vez en cuando otro */
+  corazonT -= dt;
+  if (!hayCorazon() && ((vidas === 1 && !regaloCorazon) || (corazonT <= 0 && vidas < VIDAS))) { addObj('corazon', 0); regaloCorazon = vidas === 1 || regaloCorazon; corazonT = 18 + Math.random() * 12; }
+  /* De vez en cuando una trampa se atraviesa a propósito delante de un premio */
   trollT -= dt;
   if (trollT <= 0) {
     trollT = 1.2 + Math.random() * 1.5;
-    const fs = fresas.filter(f => f.kind === 'fresa' && !f.dead && f.jump == null), os = fresas.filter(f => f.kind !== 'fresa' && f.jump == null);
+    const fs = fresas.filter(f => f.premio && !f.dead && f.jump == null), os = fresas.filter(f => !f.premio && f.kind !== 'corazon' && f.jump == null && f.risa == null);
     if (fs.length && os.length) {
       let best = null, bd = 1e9;
       for (const f of fs) { const p = toPx(center(f, TMP.c1)); if (!p.front) continue; const d = Math.hypot(p.x - innerWidth / 2, p.y - innerHeight / 2); if (d < bd) { bd = d; best = f; } }
       if (best) {
         const o = os[Math.floor(Math.random() * os.length)];
         const dir = TMP.d.set(cp.x - best.pos.x, 0, cp.z - best.pos.z).normalize();
-        o.target = new THREE.Vector3(best.pos.x + dir.x * .12 * (cfg.size / .1), area.c.y, best.pos.z + dir.z * .12 * (cfg.size / .1));
+        o.target = new THREE.Vector3(best.pos.x + dir.x * 1.2 * cfg.size, area.c.y, best.pos.z + dir.z * 1.2 * cfg.size);
         o.troll = 1.6; o.pause = 0;
       }
     }
@@ -476,7 +539,7 @@ function animateFresas(dt, t){
     if (f.pause > 0) f.pause -= dt;
     else {
       const dx = f.target.x - f.pos.x, dz = f.target.z - f.pos.z, d = Math.hypot(dx, dz);
-      if (d < .04) { f.target = pickSpot(); if (f.troll > 0) f.pause = .25; else if (Math.random() < .2) f.pause = .2 + Math.random() * .6; }
+      if (d < .04) { f.target = pickSpot(f); if (f.troll > 0) f.pause = .25; else if (Math.random() < .2) f.pause = .2 + Math.random() * .6; }
       else {
         const sp = f.speed * (f.troll > 0 ? 1.8 : 1);
         const s = Math.min(d, sp * dt); f.pos.x += dx / d * s; f.pos.z += dz / d * s; moving = true;
@@ -486,7 +549,6 @@ function animateFresas(dt, t){
     if (!moving) { const want = Math.atan2(cp.x - f.pos.x, cp.z - f.pos.z); let diff = want - f.g.rotation.y; diff = Math.atan2(Math.sin(diff), Math.cos(diff)); f.g.rotation.y += diff * Math.min(1, dt * 5); }
     const run = moving ? 1 : 0, w = t * (moving ? 20 : 6) + f.phase;
     L.legs[0].rotation.x = Math.sin(w) * .9 * run; L.legs[1].rotation.x = -Math.sin(w) * .9 * run;
-    if (L.arms.length) { L.arms[0].rotation.x = -Math.sin(w) * .8 * run; L.arms[1].rotation.x = Math.sin(w) * .8 * run + (moving ? 0 : Math.sin(t * 9 + f.phase) * .5 - 1.6); }
     const hop = moving ? Math.abs(Math.sin(w)) * .08 * f.size : Math.abs(Math.sin(t * 3 + f.phase)) * .02 * f.size;
     f.g.position.set(f.pos.x, f.pos.y + hop, f.pos.z);
     f.body.rotation.z = moving ? Math.sin(w) * .06 : 0;
@@ -498,15 +560,15 @@ const TMP = {};
 function toPx(v3){ const p = TMP.pj.copy(v3).project(viewCam()); return {x: (p.x + 1) / 2 * innerWidth, y: (1 - p.y) / 2 * innerHeight, front: p.z < 1}; }
 function center(f, out){ return (out || new THREE.Vector3()).set(f.pos.x, f.pos.y + f.size * .9, f.pos.z); }
 function vivo(f){ return !f.dead && f.jump == null && f.risa == null; }
-/* Se escoge lo que esté más cerca de la cámara en la línea del toque: si una fruta se atraviesa, le toca a la fruta */
+/* Se escoge lo que esté más cerca de la cámara en la línea del toque: si una trampa se atraviesa, le toca a la trampa */
 function tocarRay(ray){
-  if (perdido) return;
+  if (perdido || pausa) return;
   let best = null, bd = 1e9;
   for (const f of fresas) { if (!vivo(f)) continue; const c = center(f, TMP.c1); if (ray.distanceToPoint(c) < f.size * 1.15) { const d = ray.origin.distanceTo(c); if (d < bd) { bd = d; best = f; } } }
   resolver(best);
 }
 function tocarPx(x, y){
-  if (perdido) return;
+  if (perdido || pausa) return;
   const cp = TMP.cp; viewCam().getWorldPosition(cp);
   let best = null, bd = 1e9;
   for (const f of fresas) {
@@ -521,37 +583,53 @@ function tocarPx(x, y){
 }
 function resolver(f){
   if (!f) return; /* tocar el piso vacío no quita vidas */
-  if (f.kind === 'fresa') atrapar(f); else fallar(f);
+  if (f.kind === 'corazon') vidaExtra(f);
+  else if (f.premio) atrapar(f); else fallar(f);
 }
-function atrapar(f){
-  f.jump = 0; atrapadas++; st.n = atrapadas; save(); pintarTop();
+function vidaExtra(f){
+  f.jump = 0; vidas = Math.min(VIDAS, vidas + 1); pintarTop();
   const p = toPx(center(f, TMP.c1)); burst(p.x, p.y, 14, hud);
   if (navigator.vibrate) navigator.vibrate(30);
-  const fr = T.fresas[f.v % T.fresas.length];
+  pop(`<b>${esc(T.juego.vidaExtra)}</b><span>${esc(T.juego.vidaExtra2)}</span>`);
+}
+function atrapar(f){
+  f.jump = 0; atrapadas++; pintarTop();
+  const p = toPx(center(f, TMP.c1)); burst(p.x, p.y, 14, hud);
+  if (navigator.vibrate) navigator.vibrate(30);
+  const lista = NIV().premio === 'fresa' ? T.fresas : T.chocolates, fr = lista[f.v % lista.length];
   pop(`<b>¡Atrapaste a ${esc(fr.nombre)}!</b><span>“${esc(fr.frase)}”</span>`);
-  if (atrapadas >= META) { clearTimeout(endT); endT = setTimeout(() => endPlay(true), 2200); }
-  else setTimeout(() => { if (playing && !perdido) nuevaFresa(); }, 1200);
+  if (atrapadas >= NIV().meta) {
+    clearTimeout(endT);
+    if (nivel + 1 < NIVELES.length) endT = setTimeout(() => { pausa = true; $('pop').hidden = true; $('nivelOk').hidden = false; }, 1600);
+    else endT = setTimeout(() => endPlay(true), 2000);
+  } else setTimeout(() => { if (playing && !perdido) nuevoPremio(); }, 1200);
 }
 function fallar(f){
   f.risa = .9; vidas--; pintarTop();
   if (navigator.vibrate) navigator.vibrate([60, 60, 60]);
   const v = $('vidas'); if (v) { v.classList.remove('golpe'); void v.offsetWidth; v.classList.add('golpe'); }
-  const nombre = f.kind === 'uva' ? T.juego.uva : T.juego.banano;
+  const nombre = T.juego.era[f.kind] || '¡Uy!';
   if (vidas <= 0) { perdido = true; $('pop').hidden = true; $('perdiste').hidden = false; return; }
-  pop(`<b>${esc(nombre)}</b><span>${esc(T.juego.pierdeVida)}</span>`, true);
+  pop(`<b>${esc(nombre)}</b><span>${esc(NIV().premio === 'fresa' ? T.juego.pierdeVida : T.juego.pierdeVida2)}</span>`, true);
 }
 function pop(html, malo){ const el = $('pop'); el.innerHTML = html; el.classList.toggle('malo', !!malo); el.hidden = false; clearTimeout(popT); popT = setTimeout(() => el.hidden = true, 2600); }
 function reintentar(){
-  $('perdiste').hidden = true; perdido = false; vidas = VIDAS; atrapadas = 0; st.n = 0; save(); pintarTop();
-  if (area) spawnTodo(area.c, cfg);
+  $('perdiste').hidden = true; perdido = false; vidas = VIDAS; atrapadas = 0; pintarTop();
+  if (area) spawnTodo(area.c);
+}
+function siguienteNivel(){
+  $('nivelOk').hidden = true; nivel++; atrapadas = 0; vidas = VIDAS; perdido = false; pausa = false;
+  $('top').innerHTML = topHTML(); pintarTop();
+  if (area) spawnTodo(area.c);
+  msg(T.juego.nivel2); setTimeout(() => msg(''), 3500);
 }
 
-/* Flecha al borde que señala la fresita más cercana que no se ve */
+/* Flecha al borde que señala el premio más cercano que no se ve */
 function arrow(){
   const el = $('flecha'), c = viewCam(); let best = null, bd = 1e9;
   const inv = c.matrixWorldInverse;
   for (const f of fresas) {
-    if (f.kind !== 'fresa' || !vivo(f)) continue;
+    if (!f.premio || !vivo(f)) continue;
     const p = toPx(center(f, TMP.c1));
     if (p.front && p.x > 30 && p.x < innerWidth - 30 && p.y > 90 && p.y < innerHeight - 90) { el.hidden = true; return; }
     const v = center(f, TMP.c2).applyMatrix4(inv); const d = v.length(); if (d < bd) { bd = d; best = TMP.c3.copy(v); }
@@ -605,7 +683,7 @@ async function startAR(){
           sinSuelo = 0;
           if (!spawned) {
             reticle.visible = true;
-            if (++found > 25) { spawnTodo(mira.clone(), {rMin: .05, rMax: .75, size: .1, speed: .75}); spawned = true; reticle.visible = false; msg(T.juego.listas); setTimeout(() => msg(''), 3500); }
+            if (++found > 25) { spawnTodo(mira.clone(), {rMin: .05, rMax: 1.3, size: .1, speed: .75, lejos: .45}); spawned = true; reticle.visible = false; msg(T.juego.listas); setTimeout(() => msg(''), 3500); }
           } else seguir(mira, dt);
         }
       } else {
@@ -642,7 +720,7 @@ async function startGiro(){
   oriListener = e => { if (e.alpha == null && e.beta == null) return; ori = {a: e.alpha || 0, b: e.beta || 0, g: e.gamma || 0}; if (oriOff == null) oriOff = ori.a; };
   addEventListener('deviceorientation', oriListener);
   cam3.position.set(0, 0, 0);
-  spawnTodo(new THREE.Vector3(0, -1.3, -2), {rMin: .1, rMax: 1.1, size: .15, speed: 1.1});
+  spawnTodo(new THREE.Vector3(0, -1.3, -2.2), {rMin: .1, rMax: 1.7, size: .15, speed: 1.1, lejos: 1});
   msg(T.juego.giro); setTimeout(() => msg(''), 5000);
   renderer.domElement.addEventListener('pointerdown', e => tocarPx(e.clientX, e.clientY));
   playing = true; lastT = 0;
@@ -657,14 +735,14 @@ async function startGiro(){
     } else { cam3.rotation.set(-.35, 0, 0); }
     /* El centro de la carrera es el punto del piso que está mirando */
     const dir = TMP.d.set(0, 0, -1).applyQuaternion(cam3.quaternion);
-    if (dir.y < -.12) { const k = Math.min(3.2, Math.max(1.2, 1.3 / -dir.y)); seguir(TMP.c3.set(dir.x * k, -1.3, dir.z * k).clone(), dt); }
+    if (dir.y < -.12) { const k = Math.min(3.6, Math.max(1.6, 1.3 / -dir.y)); seguir(TMP.c3.set(dir.x * k, -1.3, dir.z * k).clone(), dt); }
     animateFresas(dt, t / 1000); arrow();
     renderer.render(scene, cam3);
   });
 }
 
 async function startPlay(sencillo){
-  atrapadas = 0; vidas = VIDAS; perdido = false; st.n = 0; save(); $('top').innerHTML = topHTML(); pintarTop(); $('pop').hidden = true; $('perdiste').hidden = true;
+  nivel = 0; atrapadas = 0; vidas = VIDAS; perdido = false; pausa = false; $('top').innerHTML = topHTML(); pintarTop(); $('pop').hidden = true; $('perdiste').hidden = true; $('nivelOk').hidden = true;
   $('b-salir').textContent = T.juego.salir;
   const b = $('b-start'); b.disabled = true; const old = b.textContent; b.textContent = 'Preparando...';
   try {
@@ -688,7 +766,7 @@ function endPlay(won){
   if (oriListener) removeEventListener('deviceorientation', oriListener);
   stopCam(); hud.hidden = true; $('flecha').hidden = true;
   if (renderer) { renderer.dispose(); $('gl').innerHTML = ''; renderer = null; }
-  fresas = []; mode = null; clearTimeout(endT); $('perdiste').hidden = true;
+  fresas = []; mode = null; clearTimeout(endT); $('perdiste').hidden = true; $('nivelOk').hidden = true;
   if (won) { st.n = N; save(); toFinal(); } else { show('intro'); $('b-start').textContent = T.intro.boton; }
 }
 addEventListener('resize', () => { if (renderer && mode === 'giro') { renderer.setSize(innerWidth, innerHeight); cam3.aspect = innerWidth / innerHeight; cam3.updateProjectionMatrix(); } });
@@ -722,6 +800,25 @@ async function revelar(){
   c.classList.remove('baja');
   if (!calm) brillos();
 }
+/* Tazón con fresas bañándose en una piscina de chocolate (dibujo original) */
+function bowlSVG(xmlns){
+  const fr = (i, x, y, cls) => `<g class="${cls}">` + fresaSVG(i, {feliz: true}).replace('<svg ', `<svg x="${x}" y="${y}" width="58" height="65" `) + '</g>';
+  return `<svg ${xmlns ? 'xmlns="http://www.w3.org/2000/svg" width="600" height="460" ' : ''}viewBox="0 0 300 230" aria-hidden="true">
+  <defs><linearGradient id="bw1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd0dc"/><stop offset="1" stop-color="#ff8fab"/></linearGradient>
+  <radialGradient id="bw2" cx="45%" cy="35%" r="70%"><stop offset="0" stop-color="#8a4a26"/><stop offset="1" stop-color="#4a2511"/></radialGradient></defs>
+  <ellipse cx="150" cy="218" rx="100" ry="9" fill="#000" opacity=".18"/>
+  <ellipse cx="150" cy="95" rx="125" ry="30" fill="#ffe3ea"/>
+  <ellipse cx="150" cy="100" rx="112" ry="24" fill="url(#bw2)"/>
+  <ellipse cx="118" cy="94" rx="30" ry="5" fill="#fff" opacity=".15"/>
+  ${fr(0, 52, 50, 'nada n1')}${fr(3, 104, 56, 'nada n2')}${fr(4, 192, 52, 'nada n3')}${fr(1, 146, 6, 'salta')}
+  <path d="M38 100A112 24 0 0 0 262 100Z" fill="#4a2511"/>
+  <g class="gotas"><circle cx="140" cy="72" r="4" fill="#5a2e1a"/><circle cx="170" cy="66" r="3" fill="#5a2e1a"/><circle cx="128" cy="62" r="2.5" fill="#5a2e1a"/></g>
+  <path d="M25 95A125 30 0 0 0 275 95C270 170 220 210 150 212 80 210 30 170 25 95Z" fill="url(#bw1)"/>
+  <path d="M40 112C42 124 50 126 52 114 54 130 64 132 66 118 70 126 78 124 80 120 96 126 120 128 150 128 180 128 204 126 220 120 224 132 234 132 236 117 240 124 250 124 254 112" fill="#4a2511" opacity=".92"/>
+  <path d="M60 150C90 168 210 168 240 150" stroke="#fff" stroke-width="4" fill="none" opacity=".45" stroke-linecap="round"/>
+  <text x="150" y="190" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="20" fill="#b5172b">♥</text>
+</svg>`;
+}
 function fechaHoy(){ return new Date().toLocaleDateString('es-CO', {day: 'numeric', month: 'long', year: 'numeric'}); }
 function renderVale(){
   st.visto = true; save();
@@ -729,13 +826,16 @@ function renderVale(){
   s.innerHTML = `<div class="wrap"><div class="vale" id="vale">
     <svg class="gotas" viewBox="0 0 400 54" preserveAspectRatio="none" aria-hidden="true"><path fill="#4a2511" d="M0 0H400V18C392 18 390 40 380 40S366 20 352 20 340 50 326 50 314 22 298 22 286 34 272 34 258 16 244 16 232 46 216 46 204 20 188 20 176 30 160 30 148 14 134 14 122 44 106 44 94 18 78 18 68 32 54 32 44 16 32 16 20 38 10 38 4 18 0 18Z"/></svg>
     <div class="para">Para ${esc(T.nombre)}</div>
-    <div class="arte fr">${fresaSVG(0, {choco: true, feliz: true})}</div>
+    <div class="tazon">${bowlSVG(false)}</div>
     <div class="por">Vale</div>
     <h2>${esc(T.final.vale.replace(/^vale por\s*/i, ''))}</h2>
+    <p class="hoy">Válido solo hoy, ${esc(fechaHoy())}</p>
     <p class="letra">${esc(T.final.valeLetra)}</p>
     <div class="firma">${esc(T.firma)}</div><div class="fecha">${esc(fechaHoy())}</div>
   </div><p class="msg">${esc(T.final.mensaje)}</p>
-  <div class="share"><button class="go" id="b-share">${esc(T.final.botonComprobante)}</button></div></div>`;
+  <div class="share"><button class="go" id="b-share">${esc(T.final.botonComprobante)}</button>
+  <br><label class="soft grande evid" for="evid-in">📷 ${esc(T.final.botonEvidencia)}</label>
+  <input type="file" accept="image/*" id="evid-in" class="vh"></div></div>`;
   show('vale');
   tiltVale($('vale'));
   prepComp = comprobante().catch(() => null);
@@ -800,19 +900,17 @@ async function dibujarComprobante(conDibujos){
   g.closePath(); g.fill();
   g.textAlign = 'center';
   g.fillStyle = '#e5383b'; g.font = '700 46px Fredoka, sans-serif'; g.fillText('Para ' + T.nombre, W / 2, 285);
-  if (conDibujos) try { const big = await svgImg(0, {choco: true, feliz: true}); g.drawImage(big, W / 2 - 150, 315, 300, 336); } catch (e) {}
+  if (conDibujos) try { const big = await loadImg('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(bowlSVG(true).replace(/class="[^"]*"/g, ''))); g.drawImage(big, W / 2 - 220, 310, 440, 337); } catch (e) {}
   g.fillStyle = '#7a5563'; g.font = '600 34px Fredoka, sans-serif'; g.fillText('V A L E', W / 2, 712);
   g.fillStyle = '#4a2511'; g.font = '700 82px Fredoka, sans-serif';
   const y2 = wrapText(g, T.final.vale.replace(/^vale por\s*/i, ''), W / 2, 805, W - 280, 88);
   g.fillStyle = '#7a5563'; g.font = '400 30px Nunito, sans-serif';
-  wrapText(g, 'Atrapó ' + N + ' fresitas fugitivas.', W / 2, y2 + 64, W - 280, 40);
-  if (conDibujos) try {
-    const K = T.fresas.length, size = 92, gap = 14, total = K * size + (K - 1) * gap;
-    for (let i = 0; i < K; i++) { const im = await svgImg(i, {feliz: true}); g.drawImage(im, W / 2 - total / 2 + i * (size + gap), y2 + 96, size, size * 1.12); }
-  } catch (e) {}
+  g.fillStyle = '#e5383b'; g.font = '700 40px Fredoka, sans-serif'; g.fillText('Válido solo hoy, ' + fechaHoy(), W / 2, y2 + 70);
+  g.fillStyle = '#7a5563'; g.font = '400 30px Nunito, sans-serif';
+  wrapText(g, 'Superó los dos niveles: ' + NIVELES[0].meta + ' fresas y ' + NIVELES[1].meta + ' chocolatinas.', W / 2, y2 + 125, W - 280, 40);
   g.strokeStyle = '#e8cfc0'; g.lineWidth = 4; g.setLineDash([14, 12]); g.beginPath(); g.moveTo(200, 1100); g.lineTo(W - 200, 1100); g.stroke(); g.setLineDash([]);
   g.fillStyle = '#b5172b'; g.font = '600 52px Fredoka, sans-serif'; g.fillText(T.firma, W / 2, 1168);
-  g.fillStyle = '#7a5563'; g.font = '400 30px Nunito, sans-serif'; g.fillText(fechaHoy(), W / 2, 1210);
+  g.fillStyle = '#7a5563'; g.font = '400 30px Nunito, sans-serif'; g.fillText('Ganado el ' + fechaHoy(), W / 2, 1210);
   g.fillStyle = '#ffd6e0'; g.font = '600 32px Fredoka, sans-serif'; g.fillText('Las fresitas fugitivas', W / 2, H - 60);
   return new Promise((ok, ko) => { try { c.toBlob(b => b ? ok(b) : ko(new Error('blob')), 'image/jpeg', .9); } catch (e) { ko(e); } });
 }
@@ -838,6 +936,43 @@ async function enviarComprobante(btn){
   btn.disabled = false; btn.textContent = old;
 }
 
+
+/* ---------- Evidencia: una foto suya con el premio, para mandársela a Jorge. No se sube a ningún lado. ---------- */
+let evidBlob = null;
+async function hacerEvidencia(file){
+  const url = URL.createObjectURL(file);
+  try {
+    const im = await loadImg(url);
+    const W = 1080, s = W / im.width, ph = Math.min(1500, Math.round(im.height * s)), H = ph + 170;
+    const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
+    g.fillStyle = '#4a2511'; g.fillRect(0, 0, W, H);
+    const sh = ph / s; g.drawImage(im, 0, (im.height - sh) / 2, im.width, sh, 0, 0, W, ph);
+    g.fillStyle = '#fff8f0'; g.fillRect(0, ph, W, 170);
+    g.textAlign = 'center'; g.fillStyle = '#b5172b'; g.font = '700 46px Fredoka, sans-serif'; g.fillText('Evidencia: ' + T.final.vale, W / 2, ph + 70);
+    g.fillStyle = '#7a5563'; g.font = '400 32px Nunito, sans-serif'; g.fillText(T.nombre + ' · ' + fechaHoy(), W / 2, ph + 120);
+    return await new Promise((ok, ko) => c.toBlob(b => b ? ok(b) : ko(new Error('blob')), 'image/jpeg', .88));
+  } finally { URL.revokeObjectURL(url); }
+}
+async function gotEvid(inp){
+  const f = inp.files && inp.files[0]; inp.value = ''; if (!f) return;
+  try {
+    evidBlob = await hacerEvidencia(f);
+    if (compUrl) URL.revokeObjectURL(compUrl); compUrl = URL.createObjectURL(evidBlob);
+    $('evid-img').src = compUrl; $('evid-dl').href = compUrl; $('evid').hidden = false;
+  } catch (e) { toast('No pude abrir esa foto. Intenta con otra.'); }
+}
+async function enviarEvidencia(btn){
+  if (!evidBlob) return;
+  const file = new File([evidBlob], 'evidencia-fresas.jpg', {type: 'image/jpeg'});
+  let shared = false;
+  if (navigator.canShare && navigator.canShare({files: [file]})) {
+    try { await navigator.share({files: [file], text: 'Aquí está mi evidencia 🍓🍫'}); shared = true; }
+    catch (e) { if (e && e.name === 'AbortError') shared = true; }
+  }
+  if (!shared) { $('evid-tip').hidden = false; toast('Mantén presionada la foto para guardarla y mándasela a Jorge por WhatsApp.'); }
+}
+document.addEventListener('change', e => { if (e.target.id === 'evid-in') gotEvid(e.target); });
+
 /* ---------- Botones ---------- */
 document.addEventListener('click', e => {
   const t = e.target.closest('button'); if (!t) return;
@@ -845,13 +980,19 @@ document.addEventListener('click', e => {
   else if (t.id === 'b-ar') { st.n >= N ? toFinal() : startPlay(false); }
   else if (t.id === 'b-salir') endPlay(false);
   else if (t.id === 'b-otra') reintentar();
+  else if (t.id === 'b-nivel') siguienteNivel();
   else if (t.id === 'b-sorpresa') revelar();
   else if (t.id === 'b-share') enviarComprobante(t);
   else if (t.id === 'b-comp-x') $('comp').hidden = true;
+  else if (t.id === 'b-evid-send') enviarEvidencia(t);
+  else if (t.id === 'b-evid-x') $('evid').hidden = true;
 });
 
 arCheck.then(ok => { if (ok && !arMalo) $('b-ar').hidden = false; });
 if (arMalo) setTimeout(() => toast('La vez pasada la realidad aumentada se cerró en este celular, así que la dejé apagada.'), 600);
+
+/* Para que Jorge vea el premio sin jugar: agrega #verpremio al final del link */
+if (location.hash === '#verpremio') { history.replaceState(null, '', location.pathname); renderVale(); }
 
 /* Prueba rápida para Jorge: agrega #reiniciar al final del link para empezar de cero */
 if (location.hash === '#reiniciar') { st = {n: 0, c: []}; save(); history.replaceState(null, '', location.pathname); $('b-start').textContent = T.intro.boton; }
