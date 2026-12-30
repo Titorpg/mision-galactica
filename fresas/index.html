@@ -112,7 +112,7 @@ h1,h2,h3{margin:0;font-family:Fredoka,Nunito,sans-serif;line-height:1.05}
 @keyframes nada{0%,100%{transform:translateY(6px) rotate(-6deg)}50%{transform:translateY(-6px) rotate(6deg)}}
 .salta{animation:salta2 2.4s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
 @keyframes salta2{0%,100%{transform:translateY(70px) rotate(0)}15%{transform:translateY(70px)}45%{transform:translateY(-8px) rotate(200deg)}70%{transform:translateY(70px) rotate(360deg)}}
-.gotas{animation:gotas 2.4s ease-out infinite;opacity:0}
+.salpica{animation:gotas 2.4s ease-out infinite;opacity:0}
 @keyframes gotas{0%,62%{opacity:0;transform:translateY(10px)}72%{opacity:1;transform:translateY(-14px)}90%{opacity:0;transform:translateY(4px)}100%{opacity:0}}
 .vale .hoy{font:700 17px Fredoka,sans-serif;color:var(--fresa);margin:0 0 6px}
 label.evid{display:inline-flex;align-items:center;justify-content:center;cursor:pointer;margin-top:14px}
@@ -812,7 +812,7 @@ function bowlSVG(xmlns){
   <ellipse cx="118" cy="94" rx="30" ry="5" fill="#fff" opacity=".15"/>
   ${fr(0, 52, 50, 'nada n1')}${fr(3, 104, 56, 'nada n2')}${fr(4, 192, 52, 'nada n3')}${fr(1, 146, 6, 'salta')}
   <path d="M38 100A112 24 0 0 0 262 100Z" fill="#4a2511"/>
-  <g class="gotas"><circle cx="140" cy="72" r="4" fill="#5a2e1a"/><circle cx="170" cy="66" r="3" fill="#5a2e1a"/><circle cx="128" cy="62" r="2.5" fill="#5a2e1a"/></g>
+  <g class="salpica"><circle cx="140" cy="72" r="4" fill="#5a2e1a"/><circle cx="170" cy="66" r="3" fill="#5a2e1a"/><circle cx="128" cy="62" r="2.5" fill="#5a2e1a"/></g>
   <path d="M25 95A125 30 0 0 0 275 95C270 170 220 210 150 212 80 210 30 170 25 95Z" fill="url(#bw1)"/>
   <path d="M40 112C42 124 50 126 52 114 54 130 64 132 66 118 70 126 78 124 80 120 96 126 120 128 150 128 180 128 204 126 220 120 224 132 234 132 236 117 240 124 250 124 254 112" fill="#4a2511" opacity=".92"/>
   <path d="M60 150C90 168 210 168 240 150" stroke="#fff" stroke-width="4" fill="none" opacity=".45" stroke-linecap="round"/>
