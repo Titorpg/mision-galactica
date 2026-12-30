@@ -68,6 +68,8 @@ h1,h2,h3{margin:0;font-family:Fredoka,Nunito,sans-serif;line-height:1.05}
 #toca .fr{width:26px;height:29px;display:block}
 #toca .fr svg{width:100%;height:100%}
 #toca b{color:var(--fresa)}
+#toca.cambia{animation:cambia .9s ease-out}
+@keyframes cambia{0%{transform:translateX(-50%) scale(1.35);background:#ffd23f}35%{transform:translateX(-50%) scale(1);background:#fff3a6}70%{background:#ffd23f}100%{background:rgba(255,255,255,.95)}}
 #top .reloj{background:#fff;color:var(--ink);border-radius:999px;padding:4px 12px;font:700 17px Fredoka,sans-serif}
 #top .reloj.poco{background:var(--fresa);color:#fff;animation:pop .5s infinite}
 #top .cuenta .fr+.fr{margin-left:-8px}
@@ -188,7 +190,7 @@ label.evid{display:inline-flex;align-items:center;justify-content:center;cursor:
 <div id="evid" hidden><div><img id="evid-img" alt="Evidencia"><p id="evid-txt"></p><button class="go" id="b-evid-send"></button><p id="evid-tip" hidden>Mantén presionada la foto para guardarla y luego mándasela a Jorge por WhatsApp. <a id="evid-dl" download="evidencia-fresas.jpg">Descargar</a></p><button class="soft" id="b-evid-x">Cerrar</button></div></div>
 <div id="toast" hidden></div>
 
-<script src="textos.js?v=10"></script>
+<script src="textos.js?v=11"></script>
 <script>
 const T = window.TEXTOS, N = T.meta || 12;
 const $ = id => document.getElementById(id);
@@ -436,7 +438,7 @@ const NIVELES = [
   {premio: 'fresa', trampas: ['uva', 'banano'], nTrampas: 8, meta: (T.niveles && T.niveles[0].meta) || 10},
   {premio: 'choco', trampas: ['brocoli', 'zanahoria'], nTrampas: 9, meta: (T.niveles && T.niveles[1].meta) || 10},
   {premios: ['fresa', 'choco'], combo: true, trampas: ['uva', 'brocoli', 'banano', 'zanahoria'], nTrampas: 8, enPiso: 8,
-   meta: (T.niveles && T.niveles[2] && T.niveles[2].meta) || 6, tiempo: (T.niveles && T.niveles[2] && T.niveles[2].tiempo) || 60}
+   meta: (T.niveles && T.niveles[2] && T.niveles[2].meta) || 12, tiempo: (T.niveles && T.niveles[2] && T.niveles[2].tiempo) || 60}
 ];
 const premiosDe = n => n.premios || [n.premio];
 const EN_PISO = 17;             /* premios corriendo al mismo tiempo */
@@ -466,12 +468,12 @@ function chocoSVG(){ return '<svg viewBox="0 0 40 44" aria-hidden="true"><rect x
 function topHTML(){
   const n = NIV();
   const icono = n.combo ? `<span class="fr">${fresaSVG(0, {cara: false})}</span><span class="fr">${chocoSVG()}</span>` : `<span class="fr">${n.premio === 'fresa' ? fresaSVG(0, {cara: false}) : chocoSVG()}</span>`;
-  return `<div class="cuenta">${icono}<b id="cuenta">0</b>/${n.meta}</div><div class="vidas" id="vidas"></div>` +
+  return `<div class="cuenta">${icono}<b id="cuenta">0</b>/${n.combo ? n.meta / 2 : n.meta}</div><div class="vidas" id="vidas"></div>` +
     (n.tiempo ? `<div class="reloj" id="reloj">⏱ ${n.tiempo}</div>` : `<div class="nivel">${esc(T.juego.nivel)} ${nivel + 1}</div>`);
 }
 
 function pintarTop(){
-  const c = $('cuenta'); if (c) c.textContent = atrapadas;
+  const c = $('cuenta'); if (c) c.textContent = NIV().combo ? Math.floor(atrapadas / 2) : atrapadas;
   const v = $('vidas'); if (v) v.innerHTML = Array.from({length: VIDAS}, (x, i) => `<span class="${i < vidas ? 'on' : 'off'}">❤</span>`).join('');
   const r = $('reloj'); if (r) { r.textContent = '⏱ ' + Math.max(0, Math.ceil(tiempo)); r.classList.toggle('poco', tiempo <= 10); }
   const t = $('toca');
@@ -541,7 +543,7 @@ function spawnTodo(center, c){
   area = {c: center, rMin: cfg.rMin, rMax: cfg.rMax, lejos: cfg.lejos};
   for (const f of fresas) { scene.remove(f.g); scene.remove(f.shadow); }
   fresas = []; nacidas = 0; regaloCorazon = false; corazonT = 8 + Math.random() * 10;
-  espera = 'fresa'; tiempo = NIV().tiempo || 0;
+  espera = Math.random() < .5 ? 'fresa' : 'choco'; tiempo = NIV().tiempo || 0;
   for (const k of premiosDe(NIV())) for (let i = 0; i < (NIV().enPiso || EN_PISO); i++) nuevoPremio(k);
   const tr = NIV().trampas; for (let i = 0; i < (NIV().nTrampas || N_TRAMPAS); i++) addObj(tr[i % tr.length], 0);
   if ($('toca')) pintarTop();
@@ -641,18 +643,19 @@ function resolver(f){
   else atrapar(f);
 }
 function combo(f){
-  if (f.kind !== espera) { fallar(f, f.kind === 'fresa' ? T.juego.dosFresas : T.juego.dosChocos, T.juego.ordenCombo); return; }
-  f.jump = 0;
+  if (f.kind !== espera) { fallar(f, T.juego.noEra, T.juego.ordenCombo); return; }
+  f.jump = 0; atrapadas++;
   const p = toPx(center(f, TMP.c1)); burst(p.x, p.y, 12, hud);
   if (navigator.vibrate) navigator.vibrate(30);
   const k = f.kind; setTimeout(() => { if (playing && !perdido) nuevoPremio(k); }, 1200);
-  if (k === 'fresa') { espera = 'choco'; pintarTop(); pop(`<b>${esc(T.juego.bienFresa)}</b><span>${esc(T.juego.ahoraChoco)}</span>`); }
-  else {
-    atrapadas++; espera = 'fresa'; pintarTop();
-    pop(`<b>${esc(T.juego.combo)} ${atrapadas}/${NIV().meta}</b><span>${esc(T.juego.ahoraFresa)}</span>`);
-    if (atrapadas >= NIV().meta) nivelCompleto();
-  }
+  const par = Math.floor(atrapadas / 2), pares = NIV().meta / 2;
+  if (atrapadas >= NIV().meta) { pintarTop(); pop(`<b>${esc(T.juego.combo)}</b><span>${pares}/${pares} ${esc(T.juego.parejas)}</span>`); nivelCompleto(); return; }
+  /* La siguiente orden sale al azar: pueden salir dos iguales seguidas */
+  espera = Math.random() < .5 ? 'fresa' : 'choco'; pintarTop(); avisarOrden();
+  pop(`<b>${esc(atrapadas % 2 === 0 ? T.juego.pareja : T.juego.bien)} ${par}/${pares} ${esc(T.juego.parejas)}</b><span>${esc(T.juego.ahora)} ${esc(espera === 'fresa' ? T.juego.unaFresa : T.juego.unaChoco)}</span>`);
 }
+function avisarOrden(){ const t = $('toca'); if (!t) return; t.classList.remove('cambia'); void t.offsetWidth; t.classList.add('cambia'); }
+
 function nivelCompleto(){
   clearTimeout(endT);
   if (nivel + 1 < NIVELES.length) {
@@ -709,6 +712,7 @@ function siguienteNivel(){
   pintarTop();
   const t = T.juego.pasos[nivel - 1] || {};
   msg(t.aviso || ''); setTimeout(() => msg(''), 3500);
+  if (NIV().combo) avisarOrden();
 }
 
 /* Flecha al borde que señala el premio más cercano que no se ve */
@@ -1013,7 +1017,7 @@ async function dibujarComprobante(conDibujos){
   g.fillStyle = '#7a5563'; g.font = '400 30px Nunito, sans-serif';
   g.fillStyle = '#e5383b'; g.font = '700 40px Fredoka, sans-serif'; g.fillText('Válido solo hoy, ' + fechaHoy(), W / 2, y2 + 70);
   g.fillStyle = '#7a5563'; g.font = '400 30px Nunito, sans-serif';
-  wrapText(g, 'Superó los tres niveles: ' + NIVELES[0].meta + ' fresas, ' + NIVELES[1].meta + ' chocolatinas y ' + NIVELES[2].meta + ' fresas con chocolate.', W / 2, y2 + 125, W - 280, 40);
+  wrapText(g, 'Superó los tres niveles: ' + NIVELES[0].meta + ' fresas, ' + NIVELES[1].meta + ' chocolatinas y el reto de Fresas bañadas.', W / 2, y2 + 125, W - 280, 40);
   g.strokeStyle = '#e8cfc0'; g.lineWidth = 4; g.setLineDash([14, 12]); g.beginPath(); g.moveTo(200, 1100); g.lineTo(W - 200, 1100); g.stroke(); g.setLineDash([]);
   g.fillStyle = '#b5172b'; g.font = '600 52px Fredoka, sans-serif'; g.fillText(T.firma, W / 2, 1168);
   g.fillStyle = '#7a5563'; g.font = '400 30px Nunito, sans-serif'; g.fillText('Ganado el ' + fechaHoy(), W / 2, 1210);

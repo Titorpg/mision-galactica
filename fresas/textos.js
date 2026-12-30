@@ -27,7 +27,7 @@ window.TEXTOS = {
     { nombre: "Fresita Coqueta", frase: "Corrí rapidito para que me vieras bonita." }
   ],
 
-  niveles: [ { meta: 10 }, { meta: 10 }, { meta: 6, tiempo: 60 } ],   // cuántas hay que atrapar en cada nivel (el 3 tiene reloj en segundos)
+  niveles: [ { meta: 10 }, { meta: 10 }, { meta: 12, tiempo: 60 } ],   // cuántas hay que atrapar en cada nivel (en el 3 son aciertos: 12 = 6 parejas; tiene reloj en segundos)
 
   chocolates: [
     { nombre: "Chocolatina Valiente", frase: "¡Casi me derrito del susto!" },
@@ -50,18 +50,18 @@ window.TEXTOS = {
     nivel: "Nivel",
     pasos: [
       { titulo: "¡Nivel 1 superado!", texto: "Ahora atrapa 10 chocolatinas. Cuidado con las verduras tramposas.", boton: "Ir al nivel 2", aviso: "¡Atrapa las chocolatinas!" },
-      { titulo: "¡Nivel 2 superado!", texto: "Último nivel: Fresas bañadas. Toca una fresa y luego una chocolatina para armar una fresa con chocolate. Arma 6 en 60 segundos. Si tocas dos iguales seguidas o una trampa, pierdes un corazón.", boton: "Ir al nivel 3", aviso: "¡Fresa y luego chocolatina!" }
+      { titulo: "¡Nivel 2 superado!", texto: "Último nivel: Fresas bañadas. Arriba te digo qué tocar: a veces una fresa, a veces una chocolatina, y cambia al azar. Cada 2 aciertos forman una pareja: arma 6 parejas en 60 segundos. Si tocas lo que no es o una trampa, pierdes un corazón.", boton: "Ir al nivel 3", aviso: "¡Mira arriba qué te toca!" }
     ],
     toca: "Toca",
     unaFresa: "una fresa",
     unaChoco: "una chocolatina",
-    bienFresa: "¡Fresa lista!",
-    ahoraChoco: "Ahora atrapa una chocolatina para bañarla.",
-    ahoraFresa: "Ahora otra fresa.",
-    combo: "¡Fresa con chocolate!",
-    dosFresas: "¡Dos fresas seguidas!",
-    dosChocos: "¡Dos chocolatinas seguidas!",
-    ordenCombo: "Va una fresa y luego una chocolatina. Pierdes un corazón.",
+    bien: "¡Bien!",
+    pareja: "¡Pareja lista!",
+    parejas: "parejas",
+    ahora: "Ahora:",
+    combo: "¡Fresas bañadas completas!",
+    noEra: "¡Esa no era!",
+    ordenCombo: "Toca lo que dice arriba. Pierdes un corazón.",
     pierdeVida3: "Eso no va en una fresa con chocolate. Pierdes un corazón.",
     sinTiempo: "¡Se acabó el tiempo!",
     sinTiempo2: "Casi lo logras. Vuelve a intentarlo, tú puedes.",
