@@ -31,6 +31,11 @@ h1,h2,h3{margin:0;font-family:Fredoka,Nunito,sans-serif;line-height:1.05}
 #s-intro .box{width:min(440px,100%);background:#fff;border-radius:28px;padding:26px 24px 26px;text-align:center;box-shadow:0 14px 40px rgba(181,23,43,.15);position:relative}
 #s-intro h1{font-size:clamp(34px,10vw,46px);color:var(--fresa);margin:6px 0 12px;letter-spacing:-.5px}
 #s-intro p{margin:0 0 12px}
+#s-intro{overflow-y:auto;justify-content:flex-start;padding-top:max(100px,calc(env(safe-area-inset-top) + 90px))}
+#s-intro .box{margin:auto 0}
+.pasos{text-align:left;margin:0 0 14px;padding:12px 14px 12px 34px;background:#fff3f6;border-radius:16px;font-size:15px}
+.pasos li{margin:3px 0}
+.pasos li::marker{color:var(--fresa);font-weight:800}
 #s-intro .sorpresa{font-weight:800;color:var(--hoja)}
 #s-intro .nota{font-size:14px;color:var(--muted);margin:14px 0 0}
 .hero{height:130px;position:relative;margin-top:-90px}
@@ -110,9 +115,27 @@ h1,h2,h3{margin:0;font-family:Fredoka,Nunito,sans-serif;line-height:1.05}
 @keyframes baja{to{transform:translateY(0)}}
 #s-vale{background:radial-gradient(ellipse at 50% 20%,var(--cacao2),var(--cacao) 70%);overflow-y:auto;justify-content:flex-start;padding-top:max(28px,env(safe-area-inset-top))}
 #s-vale .wrap{width:min(420px,100%);margin:auto 0;padding:10px 0 20px;perspective:900px}
-.vale{--rx:0deg;--ry:0deg;--gx:50%;--gy:30%;position:relative;background:var(--crema);border-radius:26px;padding:0 22px 22px;text-align:center;transform:rotateX(var(--rx)) rotateY(var(--ry));transition:transform .5s;box-shadow:0 20px 50px rgba(0,0,0,.45);animation:entra .9s cubic-bezier(.2,1.3,.4,1) both;overflow:hidden}
-.vale.live,.vale.tilt{transition:transform .08s}
-.vale::after{content:"";position:absolute;inset:0;border-radius:26px;background:radial-gradient(circle at var(--gx) var(--gy),rgba(255,255,255,.55),transparent 45%);mix-blend-mode:soft-light;pointer-events:none}
+.vale{position:relative;background:var(--crema);border-radius:26px;padding:0 20px 22px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.45);animation:entra .9s cubic-bezier(.2,1.3,.4,1) both;overflow:hidden}
+.vale .dec{font-size:14px;color:var(--muted);margin:4px 0 0}
+.vale .quien{font:700 clamp(40px,12vw,54px)/1.05 Fredoka,sans-serif;color:var(--fresa)}
+.vale .insignia{width:130px;margin:6px auto 0;animation:brilla 3s ease-in-out infinite}
+.vale .insignia svg{display:block;width:100%;height:auto}
+@keyframes brilla{50%{filter:drop-shadow(0 0 12px rgba(255,201,74,.9))}}
+.tk-wrap{perspective:800px;margin:6px 0 18px}
+.ticket{--rx:0deg;--ry:0deg;--gx:50%;--gy:50%;transform:rotateX(var(--rx)) rotateY(var(--ry));transition:transform .5s ease-out;will-change:transform;position:relative;display:flex;border-radius:14px;overflow:hidden;color:#4a2511;text-align:center;background:linear-gradient(125deg,#8a5a00 0,#f6d77a 18%,#e8a6b8 34%,#fff2bf 50%,#c8921c 66%,#f7c4d2 82%,#9a6a08 100%);box-shadow:0 10px 30px rgba(0,0,0,.45),0 0 26px rgba(255,201,74,.35)}
+.ticket::after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:40%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.6),transparent);transform:skewX(-20deg);animation:shine 3.6s ease-in-out infinite;pointer-events:none}
+@keyframes shine{0%,40%{left:-60%}75%,100%{left:130%}}
+.t-glare{position:absolute;inset:0;background:radial-gradient(circle at var(--gx) var(--gy),rgba(255,255,255,.85),rgba(255,255,255,0) 42%),linear-gradient(115deg,rgba(255,0,128,.0) 20%,rgba(255,105,180,.25) 40%,rgba(127,233,242,.25) 55%,rgba(255,215,0,.2) 70%,transparent 85%);background-size:100% 100%,220% 220%;background-position:0 0,var(--gx) var(--gy);mix-blend-mode:overlay;opacity:.55;transition:opacity .3s;pointer-events:none;z-index:2}
+.ticket.live,.ticket.tilt{transition:transform .08s linear}
+.ticket.live .t-glare,.ticket.tilt .t-glare{opacity:1}
+.t-main{flex:1;padding:14px 10px 14px 14px;display:flex;flex-direction:column;justify-content:center;gap:2px}
+.t-main small{font:700 12px Fredoka,sans-serif;letter-spacing:.18em;text-transform:uppercase;color:#7a4a10}
+.t-main strong{font:700 clamp(21px,6vw,26px)/1.1 Fredoka,sans-serif;color:#4a2511}
+.t-main span{font-size:13px;color:#5a3a1a}
+.t-stub{width:92px;border-left:2px dashed rgba(74,37,17,.45);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px 6px;gap:2px}
+.t-stub .mini{width:80px}
+.t-stub .mini svg{display:block;width:100%;height:auto;overflow:visible}
+.t-stub b{font:700 12px Fredoka,sans-serif;color:#7a4a10}
 @keyframes entra{from{transform:scale(.4) rotate(-8deg);opacity:0}}
 .vale .gotas{display:block;width:calc(100% + 44px);margin:0 -22px;height:54px}
 .vale .tazon{width:250px;max-width:100%;margin:-4px auto 2px}
@@ -128,7 +151,7 @@ h1,h2,h3{margin:0;font-family:Fredoka,Nunito,sans-serif;line-height:1.05}
 label.evid{display:inline-flex;align-items:center;justify-content:center;cursor:pointer;margin-top:14px}
 .vh{position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0}
 .vale .por{font:600 15px Fredoka,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
-.vale h2{font-size:clamp(30px,9vw,40px);color:var(--cacao);margin:4px 0 10px}
+.vale h2{font-size:clamp(22px,6.5vw,28px);color:var(--cacao);margin:6px 0 8px}
 .vale .letra{font-size:14px;color:var(--muted);margin:0 0 16px}
 .vale .firma{font:600 26px Fredoka,sans-serif;color:var(--fresa2);border-top:2px dashed #e8cfc0;padding-top:12px}
 .vale .fecha{font-size:14px;color:var(--muted)}
@@ -152,6 +175,7 @@ label.evid{display:inline-flex;align-items:center;justify-content:center;cursor:
     <div class="hero"><div class="clipH"><div class="fr" id="hero-fr"></div></div></div>
     <h1 id="t-titulo"></h1>
     <p id="t-texto"></p>
+    <ol class="pasos" id="t-pasos"></ol>
     <p class="sorpresa" id="t-sorpresa"></p>
     <button class="go" id="b-start"></button>
     <p class="nota" id="t-permiso"></p>
@@ -190,7 +214,7 @@ label.evid{display:inline-flex;align-items:center;justify-content:center;cursor:
 <div id="evid" hidden><div><img id="evid-img" alt="Evidencia"><p id="evid-txt"></p><button class="go" id="b-evid-send"></button><p id="evid-tip" hidden>Mantén presionada la foto para guardarla y luego mándasela a Jorge por WhatsApp. <a id="evid-dl" download="evidencia-fresas.jpg">Descargar</a></p><button class="soft" id="b-evid-x">Cerrar</button></div></div>
 <div id="toast" hidden></div>
 
-<script src="textos.js?v=11"></script>
+<script src="textos.js?v=12"></script>
 <script>
 const T = window.TEXTOS, N = T.meta || 12;
 const $ = id => document.getElementById(id);
@@ -248,6 +272,7 @@ $('hero-fr').innerHTML = fresaSVG(0);
 $('t-titulo').textContent = T.intro.titulo;
 $('t-texto').textContent = T.intro.texto;
 $('t-sorpresa').textContent = T.intro.sorpresa;
+$('t-pasos').innerHTML = (T.intro.pasos || []).map(x => `<li>${esc(x)}</li>`).join('');
 $('t-permiso').textContent = T.intro.permiso;
 $('evid-txt').textContent = T.final.evidenciaTexto; $('b-evid-send').textContent = T.final.botonEnviarEvidencia;
 $('t-perdiste').textContent = T.juego.sinVidas; $('t-perdiste2').textContent = T.juego.sinVidas2; $('b-otra').textContent = T.juego.otraVez;
@@ -930,26 +955,35 @@ function bowlSVG(xmlns){
 </svg>`;
 }
 function fechaHoy(){ return new Date().toLocaleDateString('es-CO', {day: 'numeric', month: 'long', year: 'numeric'}); }
+function insigniaSVG(){
+  return `<svg viewBox="0 0 160 170" aria-hidden="true"><defs><linearGradient id="ig1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff2bf"/><stop offset=".45" stop-color="#e9b949"/><stop offset="1" stop-color="#a8740f"/></linearGradient></defs>
+  <path d="M48 112L30 164 52 152 64 170 76 118Z" fill="#e5383b"/><path d="M112 112L130 164 108 152 96 170 84 118Z" fill="#b5172b"/>
+  <circle cx="80" cy="76" r="66" fill="url(#ig1)"/><circle cx="80" cy="76" r="55" fill="#fff8f0" stroke="#c8921c" stroke-width="3" stroke-dasharray="4 5"/>
+  ${fresaSVG(0, {choco: true, feliz: true}).replace('<svg ', '<svg x="45" y="34" width="70" height="78" ')}
+  </svg>`;
+}
 function renderVale(){
   st.visto = true; save();
-  const s = $('s-vale');
+  const s = $('s-vale'), F_ = T.final;
   s.innerHTML = `<div class="wrap"><div class="vale" id="vale">
     <svg class="gotas" viewBox="0 0 400 54" preserveAspectRatio="none" aria-hidden="true"><path fill="#4a2511" d="M0 0H400V18C392 18 390 40 380 40S366 20 352 20 340 50 326 50 314 22 298 22 286 34 272 34 258 16 244 16 232 46 216 46 204 20 188 20 176 30 160 30 148 14 134 14 122 44 106 44 94 18 78 18 68 32 54 32 44 16 32 16 20 38 10 38 4 18 0 18Z"/></svg>
-    <div class="para">Para ${esc(T.nombre)}</div>
-    <div class="tazon">${bowlSVG(false)}</div>
-    <div class="por">Vale</div>
-    <h2>${esc(T.final.vale.replace(/^vale por\s*/i, ''))}</h2>
-    <p class="hoy">Válido solo hoy, ${esc(fechaHoy())}</p>
-    <p class="letra">${esc(T.final.valeLetra)}</p>
+    <p class="dec">${esc(F_.declara)}</p>
+    <div class="quien">${esc(T.nombre)}</div>
+    <div class="insignia">${insigniaSVG()}</div>
+    <h2>${esc(F_.insignia)}</h2>
+    <p class="letra">${esc(F_.mensaje)}</p>
+    <div class="tk-wrap"><div class="ticket" id="ticket"><i class="t-glare"></i>
+      <div class="t-main"><small>${esc(F_.boleto)}</small><strong>${esc(F_.vale)}</strong><span>${esc(F_.valeLetra)}</span></div>
+      <div class="t-stub"><div class="mini">${bowlSVG(false)}</div><b>Nº 3012</b></div>
+    </div></div>
     <div class="firma">${esc(T.firma)}</div><div class="fecha">${esc(fechaHoy())}</div>
-  </div><p class="msg">${esc(T.final.mensaje)}</p>
-  <div class="share"><button class="go" id="b-share">${esc(T.final.botonComprobante)}</button>
-  <br><label class="soft grande evid" for="evid-in">📷 ${esc(T.final.botonEvidencia)}</label>
-  <input type="file" accept="image/*" id="evid-in" class="vh"></div></div>`;
+  </div>
+  <div class="share"><button class="go" id="b-share">${esc(F_.botonComprobante)}</button></div></div>`;
   show('vale');
-  tiltVale($('vale'));
+  tiltVale($('ticket'));
   prepComp = comprobante().catch(() => null);
 }
+
 function brillos(){
   const icons = ['✨', '❤', '🍓', '✨'];
   for (let i = 0; i < 26; i++) {
@@ -1015,7 +1049,7 @@ async function dibujarComprobante(conDibujos){
   g.fillStyle = '#4a2511'; g.font = '700 82px Fredoka, sans-serif';
   const y2 = wrapText(g, T.final.vale.replace(/^vale por\s*/i, ''), W / 2, 805, W - 280, 88);
   g.fillStyle = '#7a5563'; g.font = '400 30px Nunito, sans-serif';
-  g.fillStyle = '#e5383b'; g.font = '700 40px Fredoka, sans-serif'; g.fillText('Válido solo hoy, ' + fechaHoy(), W / 2, y2 + 70);
+  g.fillStyle = '#e5383b'; g.font = '700 40px Fredoka, sans-serif'; g.fillText(T.final.insignia, W / 2, y2 + 70);
   g.fillStyle = '#7a5563'; g.font = '400 30px Nunito, sans-serif';
   wrapText(g, 'Superó los tres niveles: ' + NIVELES[0].meta + ' fresas, ' + NIVELES[1].meta + ' chocolatinas y el reto de Fresas bañadas.', W / 2, y2 + 125, W - 280, 40);
   g.strokeStyle = '#e8cfc0'; g.lineWidth = 4; g.setLineDash([14, 12]); g.beginPath(); g.moveTo(200, 1100); g.lineTo(W - 200, 1100); g.stroke(); g.setLineDash([]);

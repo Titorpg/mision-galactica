@@ -12,7 +12,14 @@ window.TEXTOS = {
 
   intro: {
     titulo: "Las fresitas fugitivas",
-    texto: "Hermosa Juana, unas fresitas traviesas se escaparon y andan corriendo por el piso de tu casa. Apunta la cámara al suelo y tócalas para atraparlas. Cuidado: entre ellas se esconden frutas tramposas. Si tocas una, pierdes un corazón. Son tres niveles.",
+    texto: "Hermosa Juana, unas fresitas traviesas se escaparon y andan corriendo por el piso de tu casa. ¿Las ayudas a volver?",
+    pasos: [
+      "Apunta la cámara al piso y espera a que salgan corriendo.",
+      "Toca las fresas para atraparlas. En el nivel 2 son chocolatinas.",
+      "Cuidado con las frutas y verduras tramposas: si tocas una, pierdes un corazón. Tienes 3.",
+      "Si ves un corazón corriendo, atrápalo para ganar una vida.",
+      "Nivel 3: arriba te digo qué tocar, fresa o chocolatina. Arma 6 parejas antes de que se acabe el reloj de 60 segundos."
+    ],
     sorpresa: "Si las atrapas a todas, hay una sorpresa.",
     boton: "¡Vamos a buscarlas!",
     permiso: "Te voy a pedir permiso para usar la cámara. Las fotos no se guardan ni se envían.",
@@ -75,12 +82,14 @@ window.TEXTOS = {
     titulo: "¡Superaste los tres niveles!",
     texto: "Las fresitas y las chocolatinas están felices y quieren darte algo que te tenían guardado.",
     boton: "Abrir la sorpresa",
-    vale: "Vale por fresas con chocolate",
-    valeLetra: "Para reclamar hoy. Escríbeme y mándame el comprobante de que ganaste.",
+    declara: "Por la presente, el Consejo de las Fresitas declara a",
+    insignia: "Cazadora oficial de fresitas fugitivas",
     mensaje: "Gracias por jugar, Juana. Ojalá te hayas reído tanto como yo pensándolo.",
+    boleto: "Boleto dorado",
+    vale: "Vale por fresas con chocolate",
+    valeLetra: "Firmado y sellado por las fresitas. Para disfrutar hoy.",
     botonComprobante: "Enviarle el comprobante a Jorge",
-    botonEvidencia: "Subir evidencia",
-    evidenciaTexto: "Tómate una foto o escoge una de tu galería, y luego mándasela a Jorge.",
-    botonEnviarEvidencia: "Enviarle la evidencia a Jorge"
+    evidenciaTexto: "",
+    botonEnviarEvidencia: ""
   }
 };
