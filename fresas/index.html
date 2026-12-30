@@ -422,8 +422,8 @@ function makeFruta(kind){
 
 /* Estado */
 const NIVELES = [
-  {premio: 'fresa', trampas: ['uva', 'banano'], meta: (T.niveles && T.niveles[0].meta) || 10},
-  {premio: 'choco', trampas: ['brocoli', 'zanahoria'], meta: (T.niveles && T.niveles[1].meta) || 10}
+  {premio: 'fresa', trampas: ['uva', 'banano'], nTrampas: 8, meta: (T.niveles && T.niveles[0].meta) || 10},
+  {premio: 'choco', trampas: ['brocoli', 'zanahoria'], nTrampas: 9, meta: (T.niveles && T.niveles[1].meta) || 10}
 ];
 const EN_PISO = 17;             /* premios corriendo al mismo tiempo */
 const N_TRAMPAS = 6;            /* trampas corriendo */
@@ -498,7 +498,7 @@ function spawnTodo(center, c){
   for (const f of fresas) { scene.remove(f.g); scene.remove(f.shadow); }
   fresas = []; nacidas = 0; regaloCorazon = false; corazonT = 8 + Math.random() * 10;
   for (let i = 0; i < EN_PISO; i++) nuevoPremio();
-  for (let i = 0; i < N_TRAMPAS; i++) addObj(NIV().trampas[i % 2], 0);
+  for (let i = 0; i < (NIV().nTrampas || N_TRAMPAS); i++) addObj(NIV().trampas[i % 2], 0);
 }
 function animateFresas(dt, t){
   const cp = TMP.cp; viewCam().getWorldPosition(cp);
