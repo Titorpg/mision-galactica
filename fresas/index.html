@@ -55,7 +55,18 @@ h1,h2,h3{margin:0;font-family:Fredoka,Nunito,sans-serif;line-height:1.05}
 #gl canvas{display:block;width:100%;height:100%;touch-action:none}
 #hud{position:fixed;inset:0;z-index:10;pointer-events:none;font-family:Nunito,system-ui,sans-serif;color:var(--ink)}
 #hud button{pointer-events:auto}
-#top{position:absolute;top:0;left:0;right:0;padding:max(12px,env(safe-area-inset-top)) 14px 14px;display:flex;justify-content:center;gap:8px;background:linear-gradient(rgba(43,23,32,.5),transparent)}
+#top{position:absolute;top:0;left:0;right:0;padding:max(12px,env(safe-area-inset-top)) 14px 14px;display:flex;justify-content:center;align-items:center;gap:12px;background:linear-gradient(rgba(43,23,32,.5),transparent)}
+#top .cuenta{display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.92);border-radius:999px;padding:4px 14px 4px 8px;font:700 20px Fredoka,sans-serif;color:var(--fresa)}
+#top .cuenta .fr{width:26px;height:29px;display:block}
+#top .vidas{display:flex;gap:2px;background:rgba(255,255,255,.92);border-radius:999px;padding:4px 12px;font-size:22px;line-height:1.2}
+#top .vidas .on{color:#e5383b}#top .vidas .off{color:#d9c6cc}
+#top .vidas.golpe{animation:golpe .5s}
+@keyframes golpe{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
+#pop.malo b{color:#7b3fa0}
+#perdiste{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(43,23,32,.55);pointer-events:auto}
+#perdiste>div{background:#fff;border-radius:24px;padding:22px;text-align:center;width:min(340px,86%)}
+#perdiste h2{color:var(--fresa);font-size:28px;margin-bottom:6px}
+#perdiste p{margin:0 0 14px}
 #top .slot{width:46px;height:50px;border-radius:16px;background:rgba(255,255,255,.25);display:grid;place-items:center}
 #top .slot .fr{width:34px;height:38px;filter:grayscale(1) brightness(1.6);opacity:.45}
 #top .slot.ok{background:rgba(255,255,255,.92)}
@@ -135,6 +146,7 @@ h1,h2,h3{margin:0;font-family:Fredoka,Nunito,sans-serif;line-height:1.05}
   <div id="flecha" hidden><span>➜</span><b>Por aquí</b></div>
   <div id="msg" hidden></div>
   <div id="pop" hidden></div>
+  <div id="perdiste" hidden><div><h2 id="t-perdiste"></h2><p id="t-perdiste2"></p><button class="go" id="b-otra"></button></div></div>
   <button class="soft" id="b-salir">Salir</button>
 </div>
 
@@ -153,9 +165,9 @@ h1,h2,h3{margin:0;font-family:Fredoka,Nunito,sans-serif;line-height:1.05}
 <div id="comp" hidden><div><img id="comp-img" alt="Comprobante del vale"><p>Mantén presionada la imagen para guardarla y luego mándasela a Jorge por WhatsApp.</p><a id="comp-dl" download="vale-fresitas.jpg">Descargar imagen</a><br><br><button class="soft" id="b-comp-x">Cerrar</button></div></div>
 <div id="toast" hidden></div>
 
-<script src="textos.js?v=6"></script>
+<script src="textos.js?v=7"></script>
 <script>
-const T = window.TEXTOS, N = T.fresas.length;
+const T = window.TEXTOS, N = T.meta || 12;
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -212,7 +224,8 @@ $('t-titulo').textContent = T.intro.titulo;
 $('t-texto').textContent = T.intro.texto;
 $('t-sorpresa').textContent = T.intro.sorpresa;
 $('t-permiso').textContent = T.intro.permiso;
-$('b-start').textContent = st.n > 0 && st.n < N ? 'Seguir buscando' : T.intro.boton;
+$('t-perdiste').textContent = T.juego.sinVidas; $('t-perdiste2').textContent = T.juego.sinVidas2; $('b-otra').textContent = T.juego.otraVez;
+$('b-start').textContent = T.intro.boton;
 
 function show(name){
   for (const s of ['intro', 'play', 'final', 'vale']) $('s-' + s).hidden = s !== name;
@@ -322,20 +335,70 @@ function makeFresa(v){
   return {g, body, limbs, shadow};
 }
 
+/* Otras frutas que se mezclan para despistar (uva y banano), también originales */
+function buildFruta(kind){
+  const m = mats(), g = new THREE.Group(), L = .45;
+  const add = (geo, mat, x, y, z) => { const o = new THREE.Mesh(geo, mat); o.position.set(x, y, z); g.add(o); return o; };
+  const C = (c) => new THREE.MeshStandardMaterial({color: c});
+  let eyeY, eyeZ, eyeX = .12;
+  if (kind === 'uva') {
+    const uva = C(0x7b3fa0), sph = new THREE.SphereGeometry(.17, 8, 6);
+    const pts = [[0, .2, 0], [-.16, .38, .05], [.16, .38, .05], [0, .4, -.14], [-.27, .6, 0], [0, .6, .14], [.27, .6, 0], [-.13, .62, -.18], [.13, .62, -.18], [-.15, .82, .06], [.15, .82, .06], [0, .84, -.12]];
+    for (const [x, y, z] of pts) add(sph, uva, x, L + y - .1, z);
+    add(new THREE.CylinderGeometry(.03, .03, .2, 5), m.stem, 0, L + .9, 0);
+    const lf = add(new THREE.ConeGeometry(.1, .3, 5), m.leaf, .12, L + .92, 0); lf.rotation.z = -1.2; lf.scale.set(1, 1, .3);
+    eyeY = L + .55; eyeZ = .26;
+  } else {
+    const curve = new THREE.CatmullRomCurve3([new THREE.Vector3(-.42, .95, 0), new THREE.Vector3(-.3, .45, .05), new THREE.Vector3(0, .25, .08), new THREE.Vector3(.3, .45, .05), new THREE.Vector3(.42, .95, 0)]);
+    const tube = new THREE.Mesh(new THREE.TubeGeometry(curve, 14, .16, 7, false), C(0xffd23f)); tube.position.y = L - .2; g.add(tube);
+    for (const sx of [-1, 1]) { const tip = add(new THREE.SphereGeometry(.06, 5, 4), C(0x6b4a1f), sx * .42, L + .76, 0); tip.scale.set(1, 1.6, 1); }
+    eyeY = L + .32; eyeZ = .22; eyeX = .09;
+  }
+  const eyeG = new THREE.SphereGeometry(.075, 8, 6), pupG = new THREE.SphereGeometry(.04, 6, 5);
+  for (const sx of [-1, 1]) { add(eyeG, m.white, sx * eyeX, eyeY, eyeZ); add(pupG, m.black, sx * eyeX, eyeY, eyeZ + .055); }
+  /* cejas pícaras: estas frutas vienen a molestar */
+  for (const sx of [-1, 1]) { const b = add(new THREE.BoxGeometry(.11, .022, .02), m.black, sx * eyeX, eyeY + .1, eyeZ + .04); b.rotation.z = sx * .35; }
+  return g;
+}
+function frutaGeo(kind){
+  if (GEO.body[kind]) return GEO.body[kind];
+  fresaGeo(0);
+  const t = buildFruta(kind); t.updateMatrixWorld(true);
+  const list = []; t.traverse(x => { if (x.isMesh) list.push({mesh: x, rel: x.matrixWorld.clone()}); });
+  GEO.body[kind] = mergeInto(list);
+  t.traverse(x => { if (x.isMesh) x.geometry.dispose(); });
+  return GEO.body[kind];
+}
+function makeFruta(kind){
+  if (!SHARED) makeFresa(0);
+  const L = .45, g = new THREE.Group(), body = new THREE.Mesh(frutaGeo(kind), SHARED.mat); g.add(body);
+  const limbs = {legs: [], arms: []};
+  for (const sx of [-1, 1]) { const hip = new THREE.Group(); hip.position.set(sx * .15, L + .06, 0); hip.add(new THREE.Mesh(GEO.leg, SHARED.mat)); g.add(hip); limbs.legs.push(hip); }
+  const shadow = new THREE.Mesh(SHARED.shadowGeo, SHARED.shadowMat); shadow.position.y = .005;
+  return {g, body, limbs, shadow};
+}
+
 /* Estado */
+const META = N;                 /* cuántas fresas hay que atrapar */
+const EN_PISO = 7;              /* fresas corriendo al mismo tiempo */
+const OTRAS = ['uva', 'banano', 'uva', 'banano', 'uva', 'banano'];
+const VIDAS = 3;
 const ARKEY = 'fresitas-ar';
 let arMalo = false;
 try { if (localStorage.getItem(ARKEY) === 'probando') { arMalo = true; localStorage.removeItem(ARKEY); } } catch (e) {}
 let mode = null, renderer = null, scene = null, cam3 = null, xrSession = null, hitSource = null, refSpace = null;
-let fresas = [], area = null, playing = false, lastT = 0, popT = null, endT = null;
+let fresas = [], area = null, playing = false, lastT = 0, popT = null, endT = null, trollT = 0;
+let atrapadas = 0, vidas = VIDAS, nacidas = 0, perdido = false, cfg = null;
 const hud = $('hud');
-function slotsHTML(){ return F.map((f, i) => `<div class="slot" id="slot${i}"><div class="fr">${fresaSVG(i, {cara: false})}</div></div>`).join(''); }
-function paintSlots(){ for (let i = 0; i < N; i++) { const s = $('slot' + i); if (s) s.classList.toggle('ok', caught.has(i)); } }
-let caught = new Set();
+function topHTML(){ return `<div class="cuenta"><span class="fr">${fresaSVG(0, {cara: false})}</span><b id="cuenta">0</b>/${META}</div><div class="vidas" id="vidas"></div>`; }
+function pintarTop(){
+  const c = $('cuenta'); if (c) c.textContent = atrapadas;
+  const v = $('vidas'); if (v) v.innerHTML = Array.from({length: VIDAS}, (x, i) => `<span class="${i < vidas ? 'on' : 'off'}">❤</span>`).join('');
+}
 function msg(t){ const m = $('msg'); m.textContent = t || ''; m.hidden = !t; }
 
 function setupScene(){
-  Object.assign(TMP, {cp: new THREE.Vector3(), pj: new THREE.Vector3(), c1: new THREE.Vector3(), c2: new THREE.Vector3(), c3: new THREE.Vector3(), q: new THREE.Quaternion()});
+  Object.assign(TMP, {cp: new THREE.Vector3(), pj: new THREE.Vector3(), c1: new THREE.Vector3(), c2: new THREE.Vector3(), c3: new THREE.Vector3(), q: new THREE.Quaternion(), d: new THREE.Vector3()});
   scene = new THREE.Scene();
   scene.add(new THREE.HemisphereLight(0xffffff, 0xd8c0ff, 2.4));
   const d = new THREE.DirectionalLight(0xffffff, 1.6); d.position.set(.5, 2, 1); scene.add(d);
@@ -345,52 +408,85 @@ function setupScene(){
   $('gl').innerHTML = ''; $('gl').appendChild(renderer.domElement);
   cam3 = new THREE.PerspectiveCamera(62, innerWidth / innerHeight, .02, 40);
 }
-function spawn(center, rMin, rMax, size, ring){
-  area = {c: center, rMin, rMax, ring};
-  fresas = [];
-  for (let i = 0; i < N; i++) {
-    if (caught.has(i)) continue;
-    const f = makeFresa(i); f.i = i; f.size = size;
-    f.g.scale.setScalar(size); f.shadow.scale.setScalar(size);
-    const p = pickSpot(); f.pos = p; f.target = pickSpot(); f.pause = Math.random() * 1.5; f.phase = Math.random() * 6; f.speed = (ring ? .55 : .3) * (.8 + Math.random() * .5);
-    f.g.position.copy(p); f.shadow.position.set(p.x, center.y + .003, p.z);
-    scene.add(f.g); scene.add(f.shadow); fresas.push(f);
-  }
-}
 function pickSpot(){
   const a = Math.random() * Math.PI * 2, r = area.rMin + Math.random() * (area.rMax - area.rMin);
   return new THREE.Vector3(area.c.x + Math.cos(a) * r, area.c.y, area.c.z + Math.sin(a) * r);
 }
+function seguir(p, dt){
+  if (!area) return;
+  const c = area.c, d = Math.hypot(p.x - c.x, p.z - c.z);
+  if (d > .15) { const k = Math.min(1, dt * 2.5); c.x += (p.x - c.x) * k; c.z += (p.z - c.z) * k; c.y += (p.y - c.y) * k; }
+  /* Las que quedaron lejos salen corriendo hacia donde ella mira */
+  for (const f of fresas) {
+    if (f.dead || f.jump != null) continue;
+    f.pos.y = c.y;
+    if (Math.hypot(f.target.x - c.x, f.target.z - c.z) > area.rMax * 1.2) { f.target = pickSpot(); f.pause = 0; }
+  }
+}
+function addObj(kind, v){
+  const f = kind === 'fresa' ? makeFresa(v) : makeFruta(kind);
+  f.kind = kind; f.v = v; f.size = cfg.size * (kind === 'fresa' ? 1 : 1.1);
+  f.g.scale.setScalar(f.size); f.shadow.scale.setScalar(f.size);
+  f.pos = pickSpot(); f.target = pickSpot(); f.pause = 0; f.phase = Math.random() * 6;
+  f.speed = cfg.speed * (.85 + Math.random() * .45) * (kind === 'fresa' ? 1 : 1.1);
+  f.g.position.copy(f.pos); scene.add(f.g); scene.add(f.shadow); fresas.push(f);
+  return f;
+}
+function nuevaFresa(){ if (atrapadas + vivas() < META) { addObj('fresa', nacidas % 5); nacidas++; } }
+function vivas(){ return fresas.filter(f => f.kind === 'fresa' && !f.dead && f.jump == null).length; }
+function spawnTodo(center, c){
+  cfg = c; area = {c: center, rMin: c.rMin, rMax: c.rMax};
+  for (const f of fresas) { scene.remove(f.g); scene.remove(f.shadow); }
+  fresas = []; nacidas = 0;
+  for (let i = 0; i < EN_PISO; i++) nuevaFresa();
+  for (const k of OTRAS) addObj(k, 0);
+}
 function animateFresas(dt, t){
+  const cp = TMP.cp; viewCam().getWorldPosition(cp);
+  /* De vez en cuando una fruta se atraviesa a propósito delante de una fresa */
+  trollT -= dt;
+  if (trollT <= 0) {
+    trollT = 1.2 + Math.random() * 1.5;
+    const fs = fresas.filter(f => f.kind === 'fresa' && !f.dead && f.jump == null), os = fresas.filter(f => f.kind !== 'fresa' && f.jump == null);
+    if (fs.length && os.length) {
+      let best = null, bd = 1e9;
+      for (const f of fs) { const p = toPx(center(f, TMP.c1)); if (!p.front) continue; const d = Math.hypot(p.x - innerWidth / 2, p.y - innerHeight / 2); if (d < bd) { bd = d; best = f; } }
+      if (best) {
+        const o = os[Math.floor(Math.random() * os.length)];
+        const dir = TMP.d.set(cp.x - best.pos.x, 0, cp.z - best.pos.z).normalize();
+        o.target = new THREE.Vector3(best.pos.x + dir.x * .12 * (cfg.size / .1), area.c.y, best.pos.z + dir.z * .12 * (cfg.size / .1));
+        o.troll = 1.6; o.pause = 0;
+      }
+    }
+  }
   for (const f of fresas) {
     if (f.dead) continue;
     const L = f.limbs;
     if (f.jump != null) {
-      f.jump += dt; const k = f.jump / .8;
+      f.jump += dt; const k = f.jump / .7;
       f.g.position.y = f.pos.y + Math.sin(Math.min(k, 1) * Math.PI) * f.size * 2.5 + k * f.size;
       f.g.rotation.y += dt * 14; f.g.scale.setScalar(f.size * Math.max(.01, 1 - k * .9));
-      f.shadow.material = f.shadow.material; f.shadow.scale.setScalar(f.size * Math.max(.01, 1 - k));
+      f.shadow.scale.setScalar(f.size * Math.max(.01, 1 - k));
       if (k >= 1) { f.dead = true; scene.remove(f.g); scene.remove(f.shadow); }
       continue;
     }
+    if (f.risa != null) { f.risa -= dt; f.g.rotation.y += dt * 9; f.g.position.y = f.pos.y + Math.abs(Math.sin(f.risa * 12)) * f.size * .6; if (f.risa <= 0) f.risa = null; continue; }
     let moving = false;
-    if (f.pause > 0) { f.pause -= dt; }
+    if (f.troll) f.troll -= dt;
+    if (f.pause > 0) f.pause -= dt;
     else {
       const dx = f.target.x - f.pos.x, dz = f.target.z - f.pos.z, d = Math.hypot(dx, dz);
-      if (d < .05) { f.target = pickSpot(); if (Math.random() < .55) f.pause = .8 + Math.random() * 1.8; }
+      if (d < .04) { f.target = pickSpot(); if (f.troll > 0) f.pause = .25; else if (Math.random() < .2) f.pause = .2 + Math.random() * .6; }
       else {
-        const s = Math.min(d, f.speed * dt); f.pos.x += dx / d * s; f.pos.z += dz / d * s; moving = true;
-        const want = Math.atan2(dx, dz); let diff = want - f.g.rotation.y; diff = Math.atan2(Math.sin(diff), Math.cos(diff)); f.g.rotation.y += diff * Math.min(1, dt * 10);
+        const sp = f.speed * (f.troll > 0 ? 1.8 : 1);
+        const s = Math.min(d, sp * dt); f.pos.x += dx / d * s; f.pos.z += dz / d * s; moving = true;
+        const want = Math.atan2(dx, dz); let diff = want - f.g.rotation.y; diff = Math.atan2(Math.sin(diff), Math.cos(diff)); f.g.rotation.y += diff * Math.min(1, dt * 12);
       }
     }
-    if (!moving && cam3) {
-      /* Quieta: mira hacia ella y saluda */
-      const cp = TMP.cp; viewCam().getWorldPosition(cp);
-      const want = Math.atan2(cp.x - f.pos.x, cp.z - f.pos.z); let diff = want - f.g.rotation.y; diff = Math.atan2(Math.sin(diff), Math.cos(diff)); f.g.rotation.y += diff * Math.min(1, dt * 5);
-    }
-    const run = moving ? 1 : 0, w = t * (moving ? 16 : 6) + f.phase;
+    if (!moving) { const want = Math.atan2(cp.x - f.pos.x, cp.z - f.pos.z); let diff = want - f.g.rotation.y; diff = Math.atan2(Math.sin(diff), Math.cos(diff)); f.g.rotation.y += diff * Math.min(1, dt * 5); }
+    const run = moving ? 1 : 0, w = t * (moving ? 20 : 6) + f.phase;
     L.legs[0].rotation.x = Math.sin(w) * .9 * run; L.legs[1].rotation.x = -Math.sin(w) * .9 * run;
-    L.arms[0].rotation.x = -Math.sin(w) * .8 * run; L.arms[1].rotation.x = Math.sin(w) * .8 * run + (moving ? 0 : Math.sin(t * 9 + f.phase) * .5 - 1.6);
+    if (L.arms.length) { L.arms[0].rotation.x = -Math.sin(w) * .8 * run; L.arms[1].rotation.x = Math.sin(w) * .8 * run + (moving ? 0 : Math.sin(t * 9 + f.phase) * .5 - 1.6); }
     const hop = moving ? Math.abs(Math.sin(w)) * .08 * f.size : Math.abs(Math.sin(t * 3 + f.phase)) * .02 * f.size;
     f.g.position.set(f.pos.x, f.pos.y + hop, f.pos.z);
     f.body.rotation.z = moving ? Math.sin(w) * .06 : 0;
@@ -401,32 +497,53 @@ function viewCam(){ return mode === 'ar' ? renderer.xr.getCamera() : cam3; }
 const TMP = {};
 function toPx(v3){ const p = TMP.pj.copy(v3).project(viewCam()); return {x: (p.x + 1) / 2 * innerWidth, y: (1 - p.y) / 2 * innerHeight, front: p.z < 1}; }
 function center(f, out){ return (out || new THREE.Vector3()).set(f.pos.x, f.pos.y + f.size * .9, f.pos.z); }
-function tryCatchRay(ray){
+function vivo(f){ return !f.dead && f.jump == null && f.risa == null; }
+/* Se escoge lo que esté más cerca de la cámara en la línea del toque: si una fruta se atraviesa, le toca a la fruta */
+function tocarRay(ray){
+  if (perdido) return;
   let best = null, bd = 1e9;
-  for (const f of fresas) { if (f.dead || f.jump != null) continue; const c = center(f), d = ray.distanceToPoint(c); const lim = f.size * 1.4; if (d < lim && d < bd) { bd = d; best = f; } }
-  if (best) catchFresa(best);
+  for (const f of fresas) { if (!vivo(f)) continue; const c = center(f, TMP.c1); if (ray.distanceToPoint(c) < f.size * 1.15) { const d = ray.origin.distanceTo(c); if (d < bd) { bd = d; best = f; } } }
+  resolver(best);
 }
-function tryCatchPx(x, y){
+function tocarPx(x, y){
+  if (perdido) return;
+  const cp = TMP.cp; viewCam().getWorldPosition(cp);
   let best = null, bd = 1e9;
   for (const f of fresas) {
-    if (f.dead || f.jump != null) continue;
-    const p = toPx(center(f)); if (!p.front) continue;
-    const top = toPx(new THREE.Vector3(f.pos.x, f.pos.y + f.size * 1.6, f.pos.z));
-    const rad = Math.max(55, Math.abs(p.y - top.y) * 1.3), d = Math.hypot(p.x - x, p.y - y);
-    if (d < rad && d < bd) { bd = d; best = f; }
+    if (!vivo(f)) continue;
+    const c = center(f, TMP.c1), p = toPx(c); if (!p.front) continue;
+    const px = p.x, py = p.y;
+    const top = toPx(TMP.c2.set(f.pos.x, f.pos.y + f.size * 1.6, f.pos.z));
+    const rad = Math.max(34, Math.abs(py - top.y) * 1.1);
+    if (Math.hypot(px - x, py - y) < rad) { const d = cp.distanceTo(c); if (d < bd) { bd = d; best = f; } }
   }
-  if (best) catchFresa(best);
+  resolver(best);
 }
-function catchFresa(f){
-  f.jump = 0; caught.add(f.i);
-  st.c = [...caught]; st.n = caught.size; save();
-  const p = toPx(center(f)); burst(p.x, p.y, 16, hud);
-  if (navigator.vibrate) navigator.vibrate([20, 40, 30]);
-  paintSlots(); const s = $('slot' + f.i); if (s) { s.classList.remove('pop'); void s.offsetWidth; s.classList.add('pop'); }
-  const fr = F[f.i];
-  const pop = $('pop'); pop.innerHTML = `<b>¡Atrapaste a ${esc(fr.nombre)}!</b><span>“${esc(fr.frase)}”</span>`; pop.hidden = false;
-  clearTimeout(popT); popT = setTimeout(() => pop.hidden = true, 3200);
-  if (fresas.every(x => x.dead || x.jump != null)) { clearTimeout(endT); endT = setTimeout(() => { st.n = N; st.c = F.map((f, i) => i); save(); endPlay(true); }, 2600); }
+function resolver(f){
+  if (!f) return; /* tocar el piso vacío no quita vidas */
+  if (f.kind === 'fresa') atrapar(f); else fallar(f);
+}
+function atrapar(f){
+  f.jump = 0; atrapadas++; st.n = atrapadas; save(); pintarTop();
+  const p = toPx(center(f, TMP.c1)); burst(p.x, p.y, 14, hud);
+  if (navigator.vibrate) navigator.vibrate(30);
+  const fr = T.fresas[f.v % T.fresas.length];
+  pop(`<b>¡Atrapaste a ${esc(fr.nombre)}!</b><span>“${esc(fr.frase)}”</span>`);
+  if (atrapadas >= META) { clearTimeout(endT); endT = setTimeout(() => endPlay(true), 2200); }
+  else setTimeout(() => { if (playing && !perdido) nuevaFresa(); }, 1200);
+}
+function fallar(f){
+  f.risa = .9; vidas--; pintarTop();
+  if (navigator.vibrate) navigator.vibrate([60, 60, 60]);
+  const v = $('vidas'); if (v) { v.classList.remove('golpe'); void v.offsetWidth; v.classList.add('golpe'); }
+  const nombre = f.kind === 'uva' ? T.juego.uva : T.juego.banano;
+  if (vidas <= 0) { perdido = true; $('pop').hidden = true; $('perdiste').hidden = false; return; }
+  pop(`<b>${esc(nombre)}</b><span>${esc(T.juego.pierdeVida)}</span>`, true);
+}
+function pop(html, malo){ const el = $('pop'); el.innerHTML = html; el.classList.toggle('malo', !!malo); el.hidden = false; clearTimeout(popT); popT = setTimeout(() => el.hidden = true, 2600); }
+function reintentar(){
+  $('perdiste').hidden = true; perdido = false; vidas = VIDAS; atrapadas = 0; st.n = 0; save(); pintarTop();
+  if (area) spawnTodo(area.c, cfg);
 }
 
 /* Flecha al borde que señala la fresita más cercana que no se ve */
@@ -434,7 +551,7 @@ function arrow(){
   const el = $('flecha'), c = viewCam(); let best = null, bd = 1e9;
   const inv = c.matrixWorldInverse;
   for (const f of fresas) {
-    if (f.dead || f.jump != null) continue;
+    if (f.kind !== 'fresa' || !vivo(f)) continue;
     const p = toPx(center(f, TMP.c1));
     if (p.front && p.x > 30 && p.x < innerWidth - 30 && p.y > 90 && p.y < innerHeight - 90) { el.hidden = true; return; }
     const v = center(f, TMP.c2).applyMatrix4(inv); const d = v.length(); if (d < bd) { bd = d; best = TMP.c3.copy(v); }
@@ -465,34 +582,42 @@ async function startAR(){
   const reticle = new THREE.Mesh(new THREE.RingGeometry(.07, .095, 32).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({color: 0xffffff, transparent: true, opacity: .85}));
   reticle.matrixAutoUpdate = false; reticle.visible = false; scene.add(reticle);
   hud.hidden = false; hud.classList.add('ar'); msg(T.juego.buscaSuelo);
-  let found = 0, spawned = false, slow = 0, since = 0;
+  let found = 0, spawned = false, slow = 0, since = 0, sinSuelo = 0; const mira = new THREE.Vector3();
   const ctrl = renderer.xr.getController(0); scene.add(ctrl);
   const tmp = new THREE.Matrix4(), ray = new THREE.Ray();
   ctrl.addEventListener('select', () => {
     if (!spawned) return;
     tmp.identity().extractRotation(ctrl.matrixWorld);
     ray.origin.setFromMatrixPosition(ctrl.matrixWorld); ray.direction.set(0, 0, -1).applyMatrix4(tmp);
-    tryCatchRay(ray);
+    tocarRay(ray);
   });
   hud.addEventListener('beforexrselect', e => { if (e.target.closest('button')) e.preventDefault(); });
   session.addEventListener('end', () => { if (playing) endPlay(false); });
   playing = true; lastT = 0;
   renderer.setAnimationLoop((t, frame) => {
     const dt = lastT ? Math.min(.05, (t - lastT) / 1000) : 0; lastT = t;
-    if (frame && !spawned) {
+    if (frame) {
       const hits = frame.getHitTestResults(hitSource);
       if (hits.length) {
-        const pose = hits[0].getPose(refSpace); reticle.visible = true; reticle.matrix.fromArray(pose.transform.matrix);
-        if (++found > 25) {
-          const p = new THREE.Vector3().setFromMatrixPosition(reticle.matrix);
-          spawn(p, .15, .9, .14, false); spawned = true; reticle.visible = false; msg(T.juego.listas); setTimeout(() => msg(''), 4000);
+        const pose = hits[0].getPose(refSpace);
+        if (pose) {
+          reticle.matrix.fromArray(pose.transform.matrix); mira.setFromMatrixPosition(reticle.matrix);
+          sinSuelo = 0;
+          if (!spawned) {
+            reticle.visible = true;
+            if (++found > 25) { spawnTodo(mira.clone(), {rMin: .05, rMax: .75, size: .1, speed: .75}); spawned = true; reticle.visible = false; msg(T.juego.listas); setTimeout(() => msg(''), 3500); }
+          } else seguir(mira, dt);
         }
-      } else { reticle.visible = false; found = Math.max(0, found - 1); }
+      } else {
+        reticle.visible = false; found = Math.max(0, found - 1);
+        if (spawned && ++sinSuelo === 60) msg(T.juego.buscaSuelo);
+      }
+      if (spawned && sinSuelo === 0 && $('msg').textContent === T.juego.buscaSuelo) msg('');
     }
     if (spawned) {
-      animateFresas(dt, t / 1000); if ((++since & 3) === 0) arrow();
+      animateFresas(dt, t / 1000);
       /* Si va muy lento, pasa solo al modo sencillo */
-      if (since < 400 && dt > .15 && ++slow > 25) { renderer.setAnimationLoop(null); arFallo(); return; }
+      if (++since < 400 && dt > .15 && ++slow > 25) { renderer.setAnimationLoop(null); arFallo(); return; }
     }
     renderer.render(scene, cam3);
   });
@@ -517,9 +642,9 @@ async function startGiro(){
   oriListener = e => { if (e.alpha == null && e.beta == null) return; ori = {a: e.alpha || 0, b: e.beta || 0, g: e.gamma || 0}; if (oriOff == null) oriOff = ori.a; };
   addEventListener('deviceorientation', oriListener);
   cam3.position.set(0, 0, 0);
-  spawn(new THREE.Vector3(0, -1.3, 0), 1.3, 2.8, .2, true);
+  spawnTodo(new THREE.Vector3(0, -1.3, -2), {rMin: .1, rMax: 1.1, size: .15, speed: 1.1});
   msg(T.juego.giro); setTimeout(() => msg(''), 5000);
-  renderer.domElement.addEventListener('pointerdown', e => tryCatchPx(e.clientX, e.clientY));
+  renderer.domElement.addEventListener('pointerdown', e => tocarPx(e.clientX, e.clientY));
   playing = true; lastT = 0;
   const euler = new THREE.Euler(), q1 = new THREE.Quaternion(-Math.sqrt(.5), 0, 0, Math.sqrt(.5)), q0 = new THREE.Quaternion(), zee = new THREE.Vector3(0, 0, 1);
   renderer.setAnimationLoop(t => {
@@ -530,13 +655,16 @@ async function startGiro(){
       const q = TMP.q.setFromEuler(euler).multiply(q1).multiply(q0.setFromAxisAngle(zee, -so));
       cam3.quaternion.slerp(q, .35);
     } else { cam3.rotation.set(-.35, 0, 0); }
+    /* El centro de la carrera es el punto del piso que está mirando */
+    const dir = TMP.d.set(0, 0, -1).applyQuaternion(cam3.quaternion);
+    if (dir.y < -.12) { const k = Math.min(3.2, Math.max(1.2, 1.3 / -dir.y)); seguir(TMP.c3.set(dir.x * k, -1.3, dir.z * k).clone(), dt); }
     animateFresas(dt, t / 1000); arrow();
     renderer.render(scene, cam3);
   });
 }
 
 async function startPlay(sencillo){
-  caught = new Set(st.c || []); st.n = caught.size; $('top').innerHTML = slotsHTML(); paintSlots(); $('pop').hidden = true;
+  atrapadas = 0; vidas = VIDAS; perdido = false; st.n = 0; save(); $('top').innerHTML = topHTML(); pintarTop(); $('pop').hidden = true; $('perdiste').hidden = true;
   $('b-salir').textContent = T.juego.salir;
   const b = $('b-start'); b.disabled = true; const old = b.textContent; b.textContent = 'Preparando...';
   try {
@@ -560,8 +688,8 @@ function endPlay(won){
   if (oriListener) removeEventListener('deviceorientation', oriListener);
   stopCam(); hud.hidden = true; $('flecha').hidden = true;
   if (renderer) { renderer.dispose(); $('gl').innerHTML = ''; renderer = null; }
-  fresas = []; mode = null;
-  if (won || st.n >= N) toFinal(); else { show('intro'); $('b-start').textContent = st.n > 0 ? 'Seguir buscando' : T.intro.boton; }
+  fresas = []; mode = null; clearTimeout(endT); $('perdiste').hidden = true;
+  if (won) { st.n = N; save(); toFinal(); } else { show('intro'); $('b-start').textContent = T.intro.boton; }
 }
 addEventListener('resize', () => { if (renderer && mode === 'giro') { renderer.setSize(innerWidth, innerHeight); cam3.aspect = innerWidth / innerHeight; cam3.updateProjectionMatrix(); } });
 
@@ -677,10 +805,10 @@ async function dibujarComprobante(conDibujos){
   g.fillStyle = '#4a2511'; g.font = '700 82px Fredoka, sans-serif';
   const y2 = wrapText(g, T.final.vale.replace(/^vale por\s*/i, ''), W / 2, 805, W - 280, 88);
   g.fillStyle = '#7a5563'; g.font = '400 30px Nunito, sans-serif';
-  wrapText(g, 'Atrapó las ' + N + ' fresitas fugitivas.', W / 2, y2 + 64, W - 280, 40);
+  wrapText(g, 'Atrapó ' + N + ' fresitas fugitivas.', W / 2, y2 + 64, W - 280, 40);
   if (conDibujos) try {
-    const size = 92, gap = 14, total = N * size + (N - 1) * gap;
-    for (let i = 0; i < N; i++) { const im = await svgImg(i, {feliz: true}); g.drawImage(im, W / 2 - total / 2 + i * (size + gap), y2 + 96, size, size * 1.12); }
+    const K = T.fresas.length, size = 92, gap = 14, total = K * size + (K - 1) * gap;
+    for (let i = 0; i < K; i++) { const im = await svgImg(i, {feliz: true}); g.drawImage(im, W / 2 - total / 2 + i * (size + gap), y2 + 96, size, size * 1.12); }
   } catch (e) {}
   g.strokeStyle = '#e8cfc0'; g.lineWidth = 4; g.setLineDash([14, 12]); g.beginPath(); g.moveTo(200, 1100); g.lineTo(W - 200, 1100); g.stroke(); g.setLineDash([]);
   g.fillStyle = '#b5172b'; g.font = '600 52px Fredoka, sans-serif'; g.fillText(T.firma, W / 2, 1168);
@@ -716,6 +844,7 @@ document.addEventListener('click', e => {
   if (t.id === 'b-start') { st.n >= N ? toFinal() : startPlay(true); }
   else if (t.id === 'b-ar') { st.n >= N ? toFinal() : startPlay(false); }
   else if (t.id === 'b-salir') endPlay(false);
+  else if (t.id === 'b-otra') reintentar();
   else if (t.id === 'b-sorpresa') revelar();
   else if (t.id === 'b-share') enviarComprobante(t);
   else if (t.id === 'b-comp-x') $('comp').hidden = true;
