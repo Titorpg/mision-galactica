@@ -262,7 +262,8 @@ const modelReady = (async () => {
   try {
     await loadScript('@tensorflow/tfjs@4.22.0/dist/tf.min.js');
     await loadScript('@tensorflow-models/coco-ssd@2.2.3/dist/coco-ssd.min.js');
-    model = await cocoSsd.load({base: 'lite_mobilenet_v2'});
+    try { model = await cocoSsd.load({base: 'mobilenet_v1'}); }
+    catch (e) { model = await cocoSsd.load({base: 'lite_mobilenet_v2'}); }
     onModel();
     return model;
   } catch (e) { modelFail = true; onModel(); return null; }
@@ -299,7 +300,7 @@ function begin(){
   manual = !camOk || modelFail;
   if (!model && !manual) {
     $('cargando').hidden = false;
-    setTimeout(() => { if (!model && phase === 'search' && !manual) { $('cargando').hidden = true; manual = true; searchCard(); } }, 35000);
+    setTimeout(() => { if (!model && phase === 'search' && !manual) { $('cargando').hidden = true; manual = true; searchCard(); } }, 60000);
   }
   searchCard();
 }
@@ -321,11 +322,25 @@ function searchCard(){
   if (!manual) runDetect();
 }
 
-/* Mapea la caja que ve la cámara a la pantalla (el video está en modo "cover") */
-function toScreen(bb){
+/* La cámara se copia a un lienzo con el mismo recorte que se ve en pantalla.
+   Así la caja que encuentra el detector coincide exacto con lo que ella ve. */
+const shot = document.createElement('canvas'), shotG = shot.getContext('2d', {willReadFrequently: true});
+let view = null;
+function grab(){
   const W = innerWidth, H = innerHeight, vw = video.videoWidth, vh = video.videoHeight;
-  const s = Math.max(W / vw, H / vh), ox = (W - vw * s) / 2, oy = (H - vh * s) / 2;
-  return {x: bb[0] * s + ox, y: bb[1] * s + oy, w: bb[2] * s, h: bb[3] * s, W, H};
+  if (!vw || !vh) return false;
+  const s = Math.max(W / vw, H / vh);            /* escala del modo "cover" */
+  const sw = W / s, sh = H / s;                   /* parte del video visible */
+  const sx = (vw - sw) / 2, sy = (vh - sh) / 2;
+  const k = Math.min(1, 480 / Math.max(sw, sh)); /* tamaño de trabajo */
+  shot.width = Math.round(sw * k); shot.height = Math.round(sh * k);
+  shotG.drawImage(video, sx, sy, sw, sh, 0, 0, shot.width, shot.height);
+  view = {W, H, f: W / shot.width};
+  return true;
+}
+function toScreen(bb){
+  const f = view.f;
+  return {x: bb[0] * f, y: bb[1] * f, w: bb[2] * f, h: bb[3] * f, W: view.W, H: view.H};
 }
 function anchorFor(r){
   const topMin = 150, cardTop = $('card').getBoundingClientRect().top - 10;
@@ -337,21 +352,34 @@ function anchorFor(r){
   return {x: cx, y: Math.min(Math.max(r.y + r.h * .45, topMin), cardTop), rot: 0};
 }
 
-let detecting = false;
+let detecting = false, recent = [];
+const MIN_SCORE = 0.6;
+function median(arr){ const a = arr.slice().sort((x, y) => x - y); return a[Math.floor(a.length / 2)]; }
 async function runDetect(){
-  if (detecting) return; detecting = true;
+  if (detecting) return; detecting = true; recent = [];
   while ((phase === 'search' || phase === 'peek') && !manual) {
-    if (!model || !camOk || video.readyState < 2 || document.hidden) { await sleep(300); continue; }
+    if (!model || !camOk || video.readyState < 2 || document.hidden || !grab()) { await sleep(300); continue; }
     let preds = [];
-    try { preds = await model.detect(video, 8, 0.35); } catch (e) { await sleep(400); continue; }
-    const want = M[idx].clases;
-    const ok = preds.filter(p => want.includes(p.class) && p.score >= 0.42).sort((a, b) => b.bbox[2] * b.bbox[3] - a.bbox[2] * a.bbox[3])[0];
-    if (ok) {
-      const a = anchorFor(toScreen(ok.bbox));
-      if (phase === 'search') { if (++hits >= 2) { phase = 'peek'; showPeek(a); } }
-      else if (phase === 'peek' && target && target.rot === a.rot) { target.x = a.x; target.y = a.y; }
-    } else if (phase === 'search') hits = Math.max(0, hits - 1);
-    await sleep(140);
+    try { preds = await model.detect(shot, 10, 0.3); } catch (e) { await sleep(400); continue; }
+    const want = M[idx].clases, area = view.W * view.H;
+    const ok = preds.map(p => ({p, r: toScreen(p.bbox)}))
+      .filter(o => want.includes(o.p.class) && o.p.score >= (phase === 'peek' ? 0.45 : MIN_SCORE) && o.r.w * o.r.h > area * 0.02)
+      .sort((a, b) => b.p.score - a.p.score)[0];
+    recent.push(ok ? ok.r : null); if (recent.length > 5) recent.shift();
+    const seen = recent.filter(Boolean);
+    if (phase === 'search') {
+      /* Tiene que verlo en al menos 3 de las últimas 5 miradas */
+      if (seen.length >= 3) {
+        const r = {x: median(seen.map(o => o.x)), y: median(seen.map(o => o.y)), w: median(seen.map(o => o.w)), h: median(seen.map(o => o.h)), W: view.W, H: view.H};
+        phase = 'peek'; showPeek(anchorFor(r));
+      }
+    } else if (phase === 'peek' && target && seen.length >= 2) {
+      const r = {x: median(seen.map(o => o.x)), y: median(seen.map(o => o.y)), w: median(seen.map(o => o.w)), h: median(seen.map(o => o.h)), W: view.W, H: view.H};
+      const a = anchorFor(r);
+      /* Solo se mueve si el objeto de verdad se movió, para que no tiemble */
+      if (a.rot === target.rot && Math.hypot(a.x - target.x, a.y - target.y) > 18) { target.x = a.x; target.y = a.y; }
+    }
+    await sleep(120);
   }
   detecting = false;
 }
@@ -373,7 +401,7 @@ function showPeek(a){
 function place(){ if (peekEl) { peekEl.style.left = cur.x + 'px'; peekEl.style.top = cur.y + 'px'; } }
 function follow(){
   if (phase !== 'peek' || !peekEl) return;
-  cur.x += (target.x - cur.x) * .18; cur.y += (target.y - cur.y) * .18; place();
+  cur.x += (target.x - cur.x) * .1; cur.y += (target.y - cur.y) * .1; place();
   requestAnimationFrame(follow);
 }
 function peekAlone(){
