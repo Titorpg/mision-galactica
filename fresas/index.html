@@ -72,7 +72,7 @@ h1,h2,h3{margin:0;font-family:Fredoka,Nunito,sans-serif;line-height:1.05}
 #flecha span{display:block;font-size:34px;line-height:1;color:#fff;text-shadow:0 2px 8px rgba(0,0,0,.6);animation:none}
 #flecha b{font:700 13px Fredoka,sans-serif;color:#fff;background:var(--fresa);padding:2px 8px;border-radius:999px}
 .part{position:fixed;z-index:21;pointer-events:none;font-size:18px;will-change:transform,opacity}
-.link{background:none;color:var(--muted);text-decoration:underline;font-size:14px;margin-top:8px;min-height:40px}
+.grande{min-height:54px;margin-top:12px;font-size:17px}
 
 /* Final */
 #s-final{text-align:center}
@@ -122,7 +122,7 @@ h1,h2,h3{margin:0;font-family:Fredoka,Nunito,sans-serif;line-height:1.05}
     <p class="sorpresa" id="t-sorpresa"></p>
     <button class="go" id="b-start"></button>
     <p class="nota" id="t-permiso"></p>
-    <button class="link" id="b-sencillo"></button>
+    <button class="soft grande" id="b-ar" hidden>Probar con realidad aumentada</button>
   </div>
 </section>
 
@@ -153,7 +153,7 @@ h1,h2,h3{margin:0;font-family:Fredoka,Nunito,sans-serif;line-height:1.05}
 <div id="comp" hidden><div><img id="comp-img" alt="Comprobante del vale"><p>Mantén presionada la imagen para guardarla y luego mándasela a Jorge por WhatsApp.</p><a id="comp-dl" download="vale-fresitas.jpg">Descargar imagen</a><br><br><button class="soft" id="b-comp-x">Cerrar</button></div></div>
 <div id="toast" hidden></div>
 
-<script src="textos.js?v=5"></script>
+<script src="textos.js?v=6"></script>
 <script>
 const T = window.TEXTOS, N = T.fresas.length;
 const $ = id => document.getElementById(id);
@@ -213,7 +213,6 @@ $('t-texto').textContent = T.intro.texto;
 $('t-sorpresa').textContent = T.intro.sorpresa;
 $('t-permiso').textContent = T.intro.permiso;
 $('b-start').textContent = st.n > 0 && st.n < N ? 'Seguir buscando' : T.intro.boton;
-$('b-sencillo').textContent = T.intro.sencillo;
 
 function show(name){
   for (const s of ['intro', 'play', 'final', 'vale']) $('s-' + s).hidden = s !== name;
@@ -341,7 +340,7 @@ function setupScene(){
   scene.add(new THREE.HemisphereLight(0xffffff, 0xd8c0ff, 2.4));
   const d = new THREE.DirectionalLight(0xffffff, 1.6); d.position.set(.5, 2, 1); scene.add(d);
   renderer = new THREE.WebGLRenderer({antialias: false, alpha: true, powerPreference: 'low-power'});
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5)); renderer.setSize(innerWidth, innerHeight);
+  renderer.setPixelRatio(1); renderer.setSize(innerWidth, innerHeight);
   renderer.setClearColor(0x000000, 0);
   $('gl').innerHTML = ''; $('gl').appendChild(renderer.domElement);
   cam3 = new THREE.PerspectiveCamera(62, innerWidth / innerHeight, .02, 40);
@@ -451,14 +450,15 @@ function arrow(){
 /* ---------- Modo realidad aumentada (WebXR, Chrome en Android) ---------- */
 async function startAR(){
   await threeReady;
+  try { localStorage.setItem(ARKEY, 'probando'); } catch (e) {}
+  await sleep(400);
   hud.hidden = false; hud.classList.add('ar');
   let session;
   try { session = await navigator.xr.requestSession('immersive-ar', {requiredFeatures: ['hit-test'], optionalFeatures: ['dom-overlay', 'local-floor'], domOverlay: {root: hud}}); }
-  catch (e) { hud.hidden = true; throw e; }
+  catch (e) { hud.hidden = true; try { localStorage.removeItem(ARKEY); } catch (x) {} throw e; }
   mode = 'ar'; xrSession = session; setupScene(); renderer.xr.enabled = true; renderer.xr.setReferenceSpaceType('local');
-  renderer.xr.setFramebufferScaleFactor(.7);
+  renderer.xr.setFramebufferScaleFactor(.5);
   await renderer.xr.setSession(session);
-  try { localStorage.setItem(ARKEY, 'probando'); } catch (e) {}
   refSpace = await session.requestReferenceSpace('local');
   const viewer = await session.requestReferenceSpace('viewer');
   hitSource = await session.requestHitTestSource({space: viewer});
@@ -548,6 +548,7 @@ async function startPlay(sencillo){
 }
 function arFallo(){
   arMalo = true; endPlay(false);
+  $('b-ar').hidden = true;
   toast('La realidad aumentada va muy lenta en este celular. Seguimos en el modo sencillo.');
   startPlay(true);
 }
@@ -712,15 +713,16 @@ async function enviarComprobante(btn){
 /* ---------- Botones ---------- */
 document.addEventListener('click', e => {
   const t = e.target.closest('button'); if (!t) return;
-  if (t.id === 'b-start') { st.n >= N ? toFinal() : startPlay(false); }
-  else if (t.id === 'b-sencillo') { st.n >= N ? toFinal() : startPlay(true); }
+  if (t.id === 'b-start') { st.n >= N ? toFinal() : startPlay(true); }
+  else if (t.id === 'b-ar') { st.n >= N ? toFinal() : startPlay(false); }
   else if (t.id === 'b-salir') endPlay(false);
   else if (t.id === 'b-sorpresa') revelar();
   else if (t.id === 'b-share') enviarComprobante(t);
   else if (t.id === 'b-comp-x') $('comp').hidden = true;
 });
 
-if (arMalo) setTimeout(() => toast('La vez pasada la realidad aumentada no funcionó en este celular, así que el juego usará el modo sencillo.'), 600);
+arCheck.then(ok => { if (ok && !arMalo) $('b-ar').hidden = false; });
+if (arMalo) setTimeout(() => toast('La vez pasada la realidad aumentada se cerró en este celular, así que la dejé apagada.'), 600);
 
 /* Prueba rápida para Jorge: agrega #reiniciar al final del link para empezar de cero */
 if (location.hash === '#reiniciar') { st = {n: 0, c: []}; save(); history.replaceState(null, '', location.pathname); $('b-start').textContent = T.intro.boton; }

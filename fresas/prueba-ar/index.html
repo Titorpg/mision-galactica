@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prueba de realidad aumentada</title>
+<style>
+body{margin:0;font:17px/1.45 system-ui,sans-serif;background:#fff3f6;color:#3b1f2b;padding:18px}
+h1{font-size:24px;margin:0 0 6px;color:#b5172b}
+p{margin:0 0 14px}
+.paso{background:#fff;border-radius:18px;padding:14px;margin:0 0 12px;box-shadow:0 4px 14px rgba(181,23,43,.12)}
+.paso h2{font-size:18px;margin:0 0 4px}
+.paso small{display:block;color:#7a5563;margin-bottom:10px}
+button{font:700 17px system-ui;border:0;border-radius:999px;background:#e5383b;color:#fff;min-height:50px;padding:0 22px}
+.res{font-weight:800;margin-top:8px}
+.ok{color:#2d9d5b}.mal{color:#b5172b}
+#ui{position:fixed;left:0;right:0;bottom:30px;text-align:center}
+#ui span{background:#fff;padding:10px 16px;border-radius:999px;font-weight:800}
+#info{font-size:14px;color:#7a5563}
+</style></head><body>
+<h1>Prueba de realidad aumentada</h1>
+<p>Toca los pasos en orden. Cada uno dura unos 20 segundos y se cierra solo. Si Chrome se cierra en un paso, vuelve a abrir este link: aquí abajo quedará marcado en qué paso pasó.</p>
+<div id="pasos"></div>
+<p id="info"></p>
+<div id="ui" hidden><span id="uit">Probando...</span></div>
+<script>
+let THREE = null;
+const CDN3 = ['https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js', 'https://unpkg.com/three@0.160.0/build/three.module.js'];
+const threeReady = (async () => { for (const u of CDN3) { try { THREE = await import(u); return; } catch (e) {} } throw new Error('three'); })();
+const PASOS = [
+  {t: '1. Solo la cámara de realidad aumentada', d: 'Abre la realidad aumentada y muestra un cubito rosado flotando. Sin buscar el suelo.', hit: false, overlay: false, fresa: false},
+  {t: '2. Buscar el suelo', d: 'Igual, pero además busca el suelo y muestra el anillo blanco.', hit: true, overlay: false, fresa: false},
+  {t: '3. Suelo y texto en pantalla', d: 'Igual que el 2, con un texto encima de la cámara (como en el juego).', hit: true, overlay: true, fresa: false},
+  {t: '4. Suelo y una fresita', d: 'Igual que el 2, y cuando encuentra el suelo pone una fresita corriendo.', hit: true, overlay: false, fresa: true}
+];
+const KEY = 'prueba-ar-';
+function estado(i){ try { return localStorage.getItem(KEY + i); } catch (e) { return null; } }
+function marcar(i, v){ try { localStorage.setItem(KEY + i, v); } catch (e) {} }
+function pintar(){
+  document.getElementById('pasos').innerHTML = PASOS.map((p, i) => {
+    const e = estado(i);
+    const r = e === 'ok' ? '<div class="res ok">✓ Funcionó</div>' : e === 'empezo' ? '<div class="res mal">✗ Aquí se cerró o se trabó</div>' : e ? `<div class="res mal">✗ ${e}</div>` : '';
+    return `<div class="paso"><h2>${p.t}</h2><small>${p.d}</small><button data-i="${i}">Probar paso ${i + 1}</button>${r}</div>`;
+  }).join('') + '<button id="borrar" style="background:#fff;color:#b5172b">Borrar resultados</button>';
+}
+pintar();
+(async () => {
+  let s = 'Navegador: ' + navigator.userAgent.replace(/^.*?\((.*?)\).*?(Chrome\/[\d.]+).*$/, '$1 · $2');
+  try { s += ' · Realidad aumentada: ' + ((navigator.xr && await navigator.xr.isSessionSupported('immersive-ar')) ? 'sí' : 'no'); } catch (e) { s += ' · Realidad aumentada: no'; }
+  document.getElementById('info').textContent = s;
+})();
+/* Dibuja una fresita 3D original con ojos, bracitos y paticas */
+const PROFILE = [[0, 0], [.08, .04], [.2, .15], [.32, .32], [.4, .5], [.43, .65], [.41, .8], [.33, .92], [.18, .99], [0, 1]];
+function radiusAt(h){ for (let i = 1; i < PROFILE.length; i++) { const [r1, h1] = PROFILE[i - 1], [r2, h2] = PROFILE[i]; if (h <= h2) return r1 + (r2 - r1) * (h - h1) / (h2 - h1); } return 0; }
+const MAT = {};
+function mats(){
+  if (MAT.red) return MAT;
+  const S = (c, r = .45) => new THREE.MeshStandardMaterial({color: c, roughness: r});
+  Object.assign(MAT, {red: S(0xe5383b, .38), seed: S(0xffe08a, .6), leaf: S(0x2d9d5b, .6), stem: S(0x1f7a44), white: S(0xffffff, .3), black: S(0x2b1720, .2),
+    cheek: S(0xff9aa8, .7), leg: S(0x3b1f2b, .6), shoe: S(0xffffff, .5), hat: S(0xb07a3f, .7), band: S(0xe5383b), bow: S(0xa855f7, .5),
+    shadow: new THREE.MeshBasicMaterial({color: 0x000000, transparent: true, opacity: .28, depthWrite: false})});
+  return MAT;
+}
+function buildTemp(v){
+  const m = mats(), g = new THREE.Group(), L = .45;
+  const add = (geo, mat, x, y, z, parent = g) => { const o = new THREE.Mesh(geo, mat); o.position.set(x, y, z); parent.add(o); return o; };
+  const body = add(new THREE.LatheGeometry(PROFILE.map(([r, h]) => new THREE.Vector2(r, h)), 14), m.red, 0, L, 0);
+  const seedG = new THREE.SphereGeometry(.026, 4, 3);
+  for (let h = .18; h < .88; h += .15) for (let a = 0; a < 6.28; a += .9) {
+    const aa = a + h * 3; const fa = Math.atan2(Math.sin(aa), Math.cos(aa));
+    if (Math.abs(fa) < .75 && h > .42) continue;
+    const r = radiusAt(h) + .004; const s = add(seedG, m.seed, r * Math.sin(aa), L + h, r * Math.cos(aa)); s.scale.set(1, 1.5, .6); s.lookAt(0, L + h, 0);
+  }
+  const eyeG = new THREE.SphereGeometry(.085, 10, 7), pupG = new THREE.SphereGeometry(.046, 7, 5);
+  for (const sx of [-1, 1]) {
+    add(eyeG, m.white, sx * .13, L + .66, .385);
+    const p = add(pupG, m.black, sx * .13, L + .665, .455); if (v === 2) p.scale.set(1, .25, 1);
+    const ch = add(new THREE.SphereGeometry(.06, 6, 4), m.cheek, sx * .25, L + .54, .35); ch.scale.set(1, .55, .4);
+  }
+  const mouth = add(new THREE.TorusGeometry(.05, .014, 4, 8, Math.PI), m.black, 0, L + .55, .41); mouth.rotation.z = Math.PI;
+  const leafG = new THREE.ConeGeometry(.1, .36, 5);
+  for (let k = 0; k < 6; k++) { const pv = new THREE.Group(); pv.position.y = L + .97; pv.rotation.y = k * Math.PI / 3; g.add(pv); const lf = add(leafG, m.leaf, 0, 0, .16, pv); lf.rotation.x = 1.75; lf.scale.set(1, 1, .35); }
+  add(new THREE.CylinderGeometry(.03, .035, .2, 6), m.stem, 0, L + 1.06, 0);
+  if (v === 1) { add(new THREE.CylinderGeometry(.34, .34, .03, 12), m.hat, 0, L + 1.02, 0); add(new THREE.CylinderGeometry(.19, .21, .2, 12), m.hat, 0, L + 1.13, 0); add(new THREE.CylinderGeometry(.212, .212, .05, 12), m.band, 0, L + 1.06, 0); }
+  if (v === 4) { for (const sx of [-1, 1]) { const b = add(new THREE.SphereGeometry(.1, 6, 5), m.bow, .12 + sx * .1, L + 1.02, .12); b.scale.set(1, .7, .5); } add(new THREE.SphereGeometry(.05, 5, 4), m.bow, .12, L + 1.02, .14); }
+  const limbs = {legs: [], arms: []};
+  const legG = new THREE.CylinderGeometry(.035, .035, .4, 5, 1, true), shoeG = new THREE.SphereGeometry(.1, 7, 5), armG = new THREE.CylinderGeometry(.028, .028, .3, 5, 1, true), handG = new THREE.SphereGeometry(.06, 6, 4);
+  for (const sx of [-1, 1]) {
+    const hip = new THREE.Group(); hip.position.set(sx * .15, L + .06, 0); g.add(hip);
+    add(legG, m.leg, 0, -.2, 0, hip); const sh = add(shoeG, m.shoe, 0, -.42, .05, hip); sh.scale.set(.9, .6, 1.3);
+    limbs.legs.push(hip);
+    const sho = new THREE.Group(); sho.position.set(sx * .4, L + .55, 0); sho.rotation.z = sx * .7; g.add(sho);
+    add(armG, m.leg, 0, -.15, 0, sho); add(handG, m.shoe, 0, -.31, 0, sho);
+    limbs.arms.push(sho);
+  }
+  return {g, limbs};
+}
+/* Junta todas las piezas en muy pocas mallas con un solo material: mucho más liviano para el celular */
+function mergeInto(list){
+  let n = 0; const parts = [];
+  for (const {mesh, rel} of list) { const geo = mesh.geometry.index ? mesh.geometry.toNonIndexed() : mesh.geometry.clone(); geo.applyMatrix4(rel); parts.push({geo, c: mesh.material.color}); n += geo.attributes.position.count; }
+  const pos = new Float32Array(n * 3), nor = new Float32Array(n * 3), col = new Float32Array(n * 3); let o = 0;
+  for (const {geo, c} of parts) {
+    const P = geo.attributes.position.array, Nn = geo.attributes.normal.array; pos.set(P, o * 3); nor.set(Nn, o * 3);
+    for (let i = 0; i < geo.attributes.position.count; i++) { col[(o + i) * 3] = c.r; col[(o + i) * 3 + 1] = c.g; col[(o + i) * 3 + 2] = c.b; }
+    o += geo.attributes.position.count; geo.dispose();
+  }
+  const out = new THREE.BufferGeometry();
+  out.setAttribute('position', new THREE.BufferAttribute(pos, 3)); out.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); out.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  out.computeBoundingSphere(); return out;
+}
+const GEO = {body: {}};
+let SHARED = null;
+function fresaGeo(v){
+  if (GEO.body[v]) return GEO.body[v];
+  const t = buildTemp(v); t.g.updateMatrixWorld(true);
+  const limbsSet = new Set([...t.limbs.legs, ...t.limbs.arms]), body = [], leg = [], arm = [];
+  const inv = new THREE.Matrix4();
+  for (const ch of t.g.children) {
+    if (ch.isMesh) body.push({mesh: ch, rel: ch.matrixWorld.clone()});
+    else if (limbsSet.has(ch)) { inv.copy(ch.matrixWorld).invert(); const dst = t.limbs.legs.includes(ch) ? leg : arm; ch.traverse(x => { if (x.isMesh) dst.push({mesh: x, rel: inv.clone().multiply(x.matrixWorld)}); }); }
+    else ch.traverse(x => { if (x.isMesh) body.push({mesh: x, rel: x.matrixWorld.clone()}); });
+  }
+  GEO.body[v] = mergeInto(body);
+  if (!GEO.leg) { GEO.leg = mergeInto(leg.slice(0, leg.length / 2)); GEO.arm = mergeInto(arm.slice(0, arm.length / 2)); }
+  t.g.traverse(x => { if (x.isMesh) x.geometry.dispose(); });
+  return GEO.body[v];
+}
+function makeFresa(v){
+  if (!SHARED) SHARED = {mat: new THREE.MeshLambertMaterial({vertexColors: true}), shadowGeo: new THREE.CircleGeometry(.42, 12).rotateX(-Math.PI / 2), shadowMat: mats().shadow};
+  const L = .45, g = new THREE.Group(), body = new THREE.Mesh(fresaGeo(v), SHARED.mat); g.add(body);
+  const limbs = {legs: [], arms: []};
+  for (const sx of [-1, 1]) {
+    const hip = new THREE.Group(); hip.position.set(sx * .15, L + .06, 0); hip.add(new THREE.Mesh(GEO.leg, SHARED.mat)); g.add(hip); limbs.legs.push(hip);
+    const sho = new THREE.Group(); sho.position.set(sx * .4, L + .55, 0); sho.rotation.z = sx * .7; sho.add(new THREE.Mesh(GEO.arm, SHARED.mat)); g.add(sho); limbs.arms.push(sho);
+  }
+  const shadow = new THREE.Mesh(SHARED.shadowGeo, SHARED.shadowMat); shadow.position.y = .005;
+  return {g, body, limbs, shadow};
+}
+
+
+let corriendo = false;
+async function probar(i){
+  if (corriendo) return; corriendo = true;
+  const P = PASOS[i];
+  marcar(i, 'empezo'); pintar();
+  await new Promise(r => setTimeout(r, 500));
+  try {
+    await threeReady;
+    const ui = document.getElementById('ui');
+    const opts = {requiredFeatures: P.hit ? ['hit-test'] : [], optionalFeatures: []};
+    if (P.overlay) { opts.optionalFeatures.push('dom-overlay'); opts.domOverlay = {root: ui}; ui.hidden = false; }
+    const session = await navigator.xr.requestSession('immersive-ar', opts);
+    const scene = new THREE.Scene();
+    scene.add(new THREE.HemisphereLight(0xffffff, 0xd8c0ff, 2.4));
+    const renderer = new THREE.WebGLRenderer({antialias: false, alpha: true, powerPreference: 'low-power'});
+    renderer.setPixelRatio(1); renderer.xr.enabled = true; renderer.xr.setReferenceSpaceType('local');
+    renderer.xr.setFramebufferScaleFactor(.5);
+    const cam = new THREE.PerspectiveCamera(60, 1, .02, 20);
+    await renderer.xr.setSession(session);
+    const ref = await session.requestReferenceSpace('local');
+    let hitSource = null, reticle = null;
+    if (P.hit) {
+      const viewer = await session.requestReferenceSpace('viewer');
+      hitSource = await session.requestHitTestSource({space: viewer});
+      reticle = new THREE.Mesh(new THREE.RingGeometry(.07, .095, 24).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({color: 0xffffff}));
+      reticle.matrixAutoUpdate = false; reticle.visible = false; scene.add(reticle);
+    } else {
+      const cube = new THREE.Mesh(new THREE.BoxGeometry(.1, .1, .1), new THREE.MeshBasicMaterial({color: 0xff6b9a}));
+      cube.position.set(0, 0, -.6); scene.add(cube);
+    }
+    let found = 0, fr = null, t0 = performance.now(), cuadros = 0;
+    const fin = () => { try { session.end(); } catch (e) {} };
+    const timer = setTimeout(fin, 20000);
+    session.addEventListener('end', () => {
+      clearTimeout(timer); renderer.setAnimationLoop(null); ui.hidden = true; corriendo = false;
+      const seg = (performance.now() - t0) / 1000;
+      marcar(i, seg > 18 ? 'ok' : 'Se salió antes de tiempo (' + Math.round(seg) + ' s, ' + cuadros + ' cuadros)');
+      pintar();
+    });
+    renderer.setAnimationLoop((t, frame) => {
+      cuadros++;
+      if (hitSource && frame) {
+        const hits = frame.getHitTestResults(hitSource);
+        if (hits.length) {
+          const pose = hits[0].getPose(ref);
+          if (pose) { reticle.visible = true; reticle.matrix.fromArray(pose.transform.matrix); found++; }
+          if (P.overlay) document.getElementById('uit').textContent = 'Suelo encontrado ✓';
+          if (P.fresa && !fr && found > 25) {
+            fr = makeFresa(0); fr.g.scale.setScalar(.14); fr.g.position.setFromMatrixPosition(reticle.matrix); scene.add(fr.g);
+          }
+        } else reticle.visible = false;
+      }
+      if (fr) {
+        const w = t / 1000 * 14; fr.limbs.legs[0].rotation.x = Math.sin(w) * .9; fr.limbs.legs[1].rotation.x = -Math.sin(w) * .9;
+        fr.g.rotation.y += .01;
+      }
+      renderer.render(scene, cam);
+    });
+  } catch (e) {
+    corriendo = false; marcar(i, 'Error: ' + ((e && e.message) || e)); pintar();
+  }
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.id === 'borrar') { PASOS.forEach((p, i) => { try { localStorage.removeItem(KEY + i); } catch (e) {} }); pintar(); }
+  else if (b.dataset.i != null) probar(+b.dataset.i);
+});
+</script></body></html>
