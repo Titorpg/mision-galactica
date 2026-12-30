@@ -105,9 +105,9 @@ h1,h2,h3{margin:0;font-family:Fredoka,Nunito,sans-serif;line-height:1.05}
 .fila{display:flex;justify-content:center;gap:4px;margin:0 0 18px}
 .fila .fr{width:58px;height:64px;animation:baila .7s ease-in-out infinite alternate}
 @keyframes baila{from{transform:translateY(0) rotate(-6deg)}to{transform:translateY(-14px) rotate(6deg)}}
-#cortina{position:fixed;inset:0;z-index:30;pointer-events:none;transform:translateY(-110%)}
+#cortina{position:fixed;inset:0;z-index:30;pointer-events:none;display:none;transform:translateY(calc(-100% - 220px))}
 #cortina svg{width:100%;height:calc(100% + 120px);display:block}
-#cortina.baja{animation:baja 1.5s cubic-bezier(.5,0,.3,1) forwards}
+#cortina.baja{display:block;animation:baja 1.5s cubic-bezier(.5,0,.3,1) forwards}
 @keyframes baja{to{transform:translateY(0)}}
 #s-vale{background:radial-gradient(ellipse at 50% 20%,var(--cacao2),var(--cacao) 70%);overflow-y:auto;justify-content:flex-start;padding-top:max(28px,env(safe-area-inset-top))}
 #s-vale .wrap{width:min(420px,100%);margin:auto 0;padding:10px 0 20px;perspective:900px}
