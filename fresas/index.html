@@ -153,7 +153,7 @@ h1,h2,h3{margin:0;font-family:Fredoka,Nunito,sans-serif;line-height:1.05}
 <div id="comp" hidden><div><img id="comp-img" alt="Comprobante del vale"><p>Mantén presionada la imagen para guardarla y luego mándasela a Jorge por WhatsApp.</p><a id="comp-dl" download="vale-fresitas.jpg">Descargar imagen</a><br><br><button class="soft" id="b-comp-x">Cerrar</button></div></div>
 <div id="toast" hidden></div>
 
-<script src="textos.js?v=4"></script>
+<script src="textos.js?v=5"></script>
 <script>
 const T = window.TEXTOS, N = T.fresas.length;
 const $ = id => document.getElementById(id);
@@ -246,30 +246,30 @@ function mats(){
     shadow: new THREE.MeshBasicMaterial({color: 0x000000, transparent: true, opacity: .28, depthWrite: false})});
   return MAT;
 }
-function makeFresa(v){
+function buildTemp(v){
   const m = mats(), g = new THREE.Group(), L = .45;
   const add = (geo, mat, x, y, z, parent = g) => { const o = new THREE.Mesh(geo, mat); o.position.set(x, y, z); parent.add(o); return o; };
-  const body = add(new THREE.LatheGeometry(PROFILE.map(([r, h]) => new THREE.Vector2(r, h)), 28), m.red, 0, L, 0);
-  const seedG = new THREE.SphereGeometry(.022, 6, 5);
-  for (let h = .16; h < .88; h += .1) for (let a = 0; a < 6.28; a += .62) {
+  const body = add(new THREE.LatheGeometry(PROFILE.map(([r, h]) => new THREE.Vector2(r, h)), 14), m.red, 0, L, 0);
+  const seedG = new THREE.SphereGeometry(.026, 4, 3);
+  for (let h = .18; h < .88; h += .15) for (let a = 0; a < 6.28; a += .9) {
     const aa = a + h * 3; const fa = Math.atan2(Math.sin(aa), Math.cos(aa));
     if (Math.abs(fa) < .75 && h > .42) continue;
     const r = radiusAt(h) + .004; const s = add(seedG, m.seed, r * Math.sin(aa), L + h, r * Math.cos(aa)); s.scale.set(1, 1.5, .6); s.lookAt(0, L + h, 0);
   }
-  const eyeG = new THREE.SphereGeometry(.085, 14, 10), pupG = new THREE.SphereGeometry(.046, 10, 8);
+  const eyeG = new THREE.SphereGeometry(.085, 10, 7), pupG = new THREE.SphereGeometry(.046, 7, 5);
   for (const sx of [-1, 1]) {
     add(eyeG, m.white, sx * .13, L + .66, .385);
     const p = add(pupG, m.black, sx * .13, L + .665, .455); if (v === 2) p.scale.set(1, .25, 1);
-    const ch = add(new THREE.SphereGeometry(.06, 10, 8), m.cheek, sx * .25, L + .54, .35); ch.scale.set(1, .55, .4);
+    const ch = add(new THREE.SphereGeometry(.06, 6, 4), m.cheek, sx * .25, L + .54, .35); ch.scale.set(1, .55, .4);
   }
-  const mouth = add(new THREE.TorusGeometry(.05, .014, 6, 12, Math.PI), m.black, 0, L + .55, .41); mouth.rotation.z = Math.PI;
-  const leafG = new THREE.ConeGeometry(.1, .36, 8);
+  const mouth = add(new THREE.TorusGeometry(.05, .014, 4, 8, Math.PI), m.black, 0, L + .55, .41); mouth.rotation.z = Math.PI;
+  const leafG = new THREE.ConeGeometry(.1, .36, 5);
   for (let k = 0; k < 6; k++) { const pv = new THREE.Group(); pv.position.y = L + .97; pv.rotation.y = k * Math.PI / 3; g.add(pv); const lf = add(leafG, m.leaf, 0, 0, .16, pv); lf.rotation.x = 1.75; lf.scale.set(1, 1, .35); }
   add(new THREE.CylinderGeometry(.03, .035, .2, 6), m.stem, 0, L + 1.06, 0);
-  if (v === 1) { add(new THREE.CylinderGeometry(.34, .34, .03, 20), m.hat, 0, L + 1.02, 0); add(new THREE.CylinderGeometry(.19, .21, .2, 20), m.hat, 0, L + 1.13, 0); add(new THREE.CylinderGeometry(.212, .212, .05, 20), m.band, 0, L + 1.06, 0); }
-  if (v === 4) { for (const sx of [-1, 1]) { const b = add(new THREE.SphereGeometry(.1, 10, 8), m.bow, .12 + sx * .1, L + 1.02, .12); b.scale.set(1, .7, .5); } add(new THREE.SphereGeometry(.05, 8, 6), m.bow, .12, L + 1.02, .14); }
+  if (v === 1) { add(new THREE.CylinderGeometry(.34, .34, .03, 12), m.hat, 0, L + 1.02, 0); add(new THREE.CylinderGeometry(.19, .21, .2, 12), m.hat, 0, L + 1.13, 0); add(new THREE.CylinderGeometry(.212, .212, .05, 12), m.band, 0, L + 1.06, 0); }
+  if (v === 4) { for (const sx of [-1, 1]) { const b = add(new THREE.SphereGeometry(.1, 6, 5), m.bow, .12 + sx * .1, L + 1.02, .12); b.scale.set(1, .7, .5); } add(new THREE.SphereGeometry(.05, 5, 4), m.bow, .12, L + 1.02, .14); }
   const limbs = {legs: [], arms: []};
-  const legG = new THREE.CylinderGeometry(.035, .035, .4, 6), shoeG = new THREE.SphereGeometry(.1, 10, 8), armG = new THREE.CylinderGeometry(.028, .028, .3, 6), handG = new THREE.SphereGeometry(.06, 8, 6);
+  const legG = new THREE.CylinderGeometry(.035, .035, .4, 5, 1, true), shoeG = new THREE.SphereGeometry(.1, 7, 5), armG = new THREE.CylinderGeometry(.028, .028, .3, 5, 1, true), handG = new THREE.SphereGeometry(.06, 6, 4);
   for (const sx of [-1, 1]) {
     const hip = new THREE.Group(); hip.position.set(sx * .15, L + .06, 0); g.add(hip);
     add(legG, m.leg, 0, -.2, 0, hip); const sh = add(shoeG, m.shoe, 0, -.42, .05, hip); sh.scale.set(.9, .6, 1.3);
@@ -278,11 +278,55 @@ function makeFresa(v){
     add(armG, m.leg, 0, -.15, 0, sho); add(handG, m.shoe, 0, -.31, 0, sho);
     limbs.arms.push(sho);
   }
-  const shadow = new THREE.Mesh(new THREE.CircleGeometry(.42, 20), m.shadow); shadow.rotation.x = -Math.PI / 2; shadow.position.y = .005;
+  return {g, limbs};
+}
+/* Junta todas las piezas en muy pocas mallas con un solo material: mucho más liviano para el celular */
+function mergeInto(list){
+  let n = 0; const parts = [];
+  for (const {mesh, rel} of list) { const geo = mesh.geometry.index ? mesh.geometry.toNonIndexed() : mesh.geometry.clone(); geo.applyMatrix4(rel); parts.push({geo, c: mesh.material.color}); n += geo.attributes.position.count; }
+  const pos = new Float32Array(n * 3), nor = new Float32Array(n * 3), col = new Float32Array(n * 3); let o = 0;
+  for (const {geo, c} of parts) {
+    const P = geo.attributes.position.array, Nn = geo.attributes.normal.array; pos.set(P, o * 3); nor.set(Nn, o * 3);
+    for (let i = 0; i < geo.attributes.position.count; i++) { col[(o + i) * 3] = c.r; col[(o + i) * 3 + 1] = c.g; col[(o + i) * 3 + 2] = c.b; }
+    o += geo.attributes.position.count; geo.dispose();
+  }
+  const out = new THREE.BufferGeometry();
+  out.setAttribute('position', new THREE.BufferAttribute(pos, 3)); out.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); out.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  out.computeBoundingSphere(); return out;
+}
+const GEO = {body: {}};
+let SHARED = null;
+function fresaGeo(v){
+  if (GEO.body[v]) return GEO.body[v];
+  const t = buildTemp(v); t.g.updateMatrixWorld(true);
+  const limbsSet = new Set([...t.limbs.legs, ...t.limbs.arms]), body = [], leg = [], arm = [];
+  const inv = new THREE.Matrix4();
+  for (const ch of t.g.children) {
+    if (ch.isMesh) body.push({mesh: ch, rel: ch.matrixWorld.clone()});
+    else if (limbsSet.has(ch)) { inv.copy(ch.matrixWorld).invert(); const dst = t.limbs.legs.includes(ch) ? leg : arm; ch.traverse(x => { if (x.isMesh) dst.push({mesh: x, rel: inv.clone().multiply(x.matrixWorld)}); }); }
+    else ch.traverse(x => { if (x.isMesh) body.push({mesh: x, rel: x.matrixWorld.clone()}); });
+  }
+  GEO.body[v] = mergeInto(body);
+  if (!GEO.leg) { GEO.leg = mergeInto(leg.slice(0, leg.length / 2)); GEO.arm = mergeInto(arm.slice(0, arm.length / 2)); }
+  t.g.traverse(x => { if (x.isMesh) x.geometry.dispose(); });
+  return GEO.body[v];
+}
+function makeFresa(v){
+  if (!SHARED) SHARED = {mat: new THREE.MeshLambertMaterial({vertexColors: true}), shadowGeo: new THREE.CircleGeometry(.42, 12).rotateX(-Math.PI / 2), shadowMat: mats().shadow};
+  const L = .45, g = new THREE.Group(), body = new THREE.Mesh(fresaGeo(v), SHARED.mat); g.add(body);
+  const limbs = {legs: [], arms: []};
+  for (const sx of [-1, 1]) {
+    const hip = new THREE.Group(); hip.position.set(sx * .15, L + .06, 0); hip.add(new THREE.Mesh(GEO.leg, SHARED.mat)); g.add(hip); limbs.legs.push(hip);
+    const sho = new THREE.Group(); sho.position.set(sx * .4, L + .55, 0); sho.rotation.z = sx * .7; sho.add(new THREE.Mesh(GEO.arm, SHARED.mat)); g.add(sho); limbs.arms.push(sho);
+  }
+  const shadow = new THREE.Mesh(SHARED.shadowGeo, SHARED.shadowMat); shadow.position.y = .005;
   return {g, body, limbs, shadow};
 }
 
 /* Estado */
+const ARKEY = 'fresitas-ar';
+let arMalo = false;
+try { if (localStorage.getItem(ARKEY) === 'probando') { arMalo = true; localStorage.removeItem(ARKEY); } } catch (e) {}
 let mode = null, renderer = null, scene = null, cam3 = null, xrSession = null, hitSource = null, refSpace = null;
 let fresas = [], area = null, playing = false, lastT = 0, popT = null, endT = null;
 const hud = $('hud');
@@ -292,11 +336,12 @@ let caught = new Set();
 function msg(t){ const m = $('msg'); m.textContent = t || ''; m.hidden = !t; }
 
 function setupScene(){
+  Object.assign(TMP, {cp: new THREE.Vector3(), pj: new THREE.Vector3(), c1: new THREE.Vector3(), c2: new THREE.Vector3(), c3: new THREE.Vector3(), q: new THREE.Quaternion()});
   scene = new THREE.Scene();
   scene.add(new THREE.HemisphereLight(0xffffff, 0xd8c0ff, 2.4));
   const d = new THREE.DirectionalLight(0xffffff, 1.6); d.position.set(.5, 2, 1); scene.add(d);
-  renderer = new THREE.WebGLRenderer({antialias: true, alpha: true});
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.setSize(innerWidth, innerHeight);
+  renderer = new THREE.WebGLRenderer({antialias: false, alpha: true, powerPreference: 'low-power'});
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5)); renderer.setSize(innerWidth, innerHeight);
   renderer.setClearColor(0x000000, 0);
   $('gl').innerHTML = ''; $('gl').appendChild(renderer.domElement);
   cam3 = new THREE.PerspectiveCamera(62, innerWidth / innerHeight, .02, 40);
@@ -341,7 +386,7 @@ function animateFresas(dt, t){
     }
     if (!moving && cam3) {
       /* Quieta: mira hacia ella y saluda */
-      const cp = new THREE.Vector3(); (mode === 'ar' ? renderer.xr.getCamera() : cam3).getWorldPosition(cp);
+      const cp = TMP.cp; viewCam().getWorldPosition(cp);
       const want = Math.atan2(cp.x - f.pos.x, cp.z - f.pos.z); let diff = want - f.g.rotation.y; diff = Math.atan2(Math.sin(diff), Math.cos(diff)); f.g.rotation.y += diff * Math.min(1, dt * 5);
     }
     const run = moving ? 1 : 0, w = t * (moving ? 16 : 6) + f.phase;
@@ -354,8 +399,9 @@ function animateFresas(dt, t){
   }
 }
 function viewCam(){ return mode === 'ar' ? renderer.xr.getCamera() : cam3; }
-function toPx(v3){ const c = viewCam(), p = v3.clone().project(c); return {x: (p.x + 1) / 2 * innerWidth, y: (1 - p.y) / 2 * innerHeight, front: p.z < 1}; }
-function center(f){ return new THREE.Vector3(f.pos.x, f.pos.y + f.size * .9, f.pos.z); }
+const TMP = {};
+function toPx(v3){ const p = TMP.pj.copy(v3).project(viewCam()); return {x: (p.x + 1) / 2 * innerWidth, y: (1 - p.y) / 2 * innerHeight, front: p.z < 1}; }
+function center(f, out){ return (out || new THREE.Vector3()).set(f.pos.x, f.pos.y + f.size * .9, f.pos.z); }
 function tryCatchRay(ray){
   let best = null, bd = 1e9;
   for (const f of fresas) { if (f.dead || f.jump != null) continue; const c = center(f), d = ray.distanceToPoint(c); const lim = f.size * 1.4; if (d < lim && d < bd) { bd = d; best = f; } }
@@ -390,9 +436,9 @@ function arrow(){
   const inv = c.matrixWorldInverse;
   for (const f of fresas) {
     if (f.dead || f.jump != null) continue;
-    const p = toPx(center(f));
+    const p = toPx(center(f, TMP.c1));
     if (p.front && p.x > 30 && p.x < innerWidth - 30 && p.y > 90 && p.y < innerHeight - 90) { el.hidden = true; return; }
-    const v = center(f).applyMatrix4(inv); const d = v.length(); if (d < bd) { bd = d; best = v; }
+    const v = center(f, TMP.c2).applyMatrix4(inv); const d = v.length(); if (d < bd) { bd = d; best = TMP.c3.copy(v); }
   }
   if (!best) { el.hidden = true; return; }
   let ax = best.x, ay = best.y; if (best.z > 0 && Math.abs(ax) < .3) ax = ax < 0 ? -1 : 1;
@@ -410,14 +456,16 @@ async function startAR(){
   try { session = await navigator.xr.requestSession('immersive-ar', {requiredFeatures: ['hit-test'], optionalFeatures: ['dom-overlay', 'local-floor'], domOverlay: {root: hud}}); }
   catch (e) { hud.hidden = true; throw e; }
   mode = 'ar'; xrSession = session; setupScene(); renderer.xr.enabled = true; renderer.xr.setReferenceSpaceType('local');
+  renderer.xr.setFramebufferScaleFactor(.7);
   await renderer.xr.setSession(session);
+  try { localStorage.setItem(ARKEY, 'probando'); } catch (e) {}
   refSpace = await session.requestReferenceSpace('local');
   const viewer = await session.requestReferenceSpace('viewer');
   hitSource = await session.requestHitTestSource({space: viewer});
   const reticle = new THREE.Mesh(new THREE.RingGeometry(.07, .095, 32).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({color: 0xffffff, transparent: true, opacity: .85}));
   reticle.matrixAutoUpdate = false; reticle.visible = false; scene.add(reticle);
   hud.hidden = false; hud.classList.add('ar'); msg(T.juego.buscaSuelo);
-  let found = 0, spawned = false;
+  let found = 0, spawned = false, slow = 0, since = 0;
   const ctrl = renderer.xr.getController(0); scene.add(ctrl);
   const tmp = new THREE.Matrix4(), ray = new THREE.Ray();
   ctrl.addEventListener('select', () => {
@@ -441,7 +489,11 @@ async function startAR(){
         }
       } else { reticle.visible = false; found = Math.max(0, found - 1); }
     }
-    if (spawned) { animateFresas(dt, t / 1000); arrow(); }
+    if (spawned) {
+      animateFresas(dt, t / 1000); if ((++since & 3) === 0) arrow();
+      /* Si va muy lento, pasa solo al modo sencillo */
+      if (since < 400 && dt > .15 && ++slow > 25) { renderer.setAnimationLoop(null); arFallo(); return; }
+    }
     renderer.render(scene, cam3);
   });
 }
@@ -475,7 +527,7 @@ async function startGiro(){
     if (ori) {
       const D = Math.PI / 180, so = ((screen.orientation && screen.orientation.angle) || window.orientation || 0) * D;
       euler.set(ori.b * D, (ori.a - oriOff) * D, -ori.g * D, 'YXZ');
-      const q = new THREE.Quaternion().setFromEuler(euler).multiply(q1).multiply(q0.setFromAxisAngle(zee, -so));
+      const q = TMP.q.setFromEuler(euler).multiply(q1).multiply(q0.setFromAxisAngle(zee, -so));
       cam3.quaternion.slerp(q, .35);
     } else { cam3.rotation.set(-.35, 0, 0); }
     animateFresas(dt, t / 1000); arrow();
@@ -489,13 +541,19 @@ async function startPlay(sencillo){
   const b = $('b-start'); b.disabled = true; const old = b.textContent; b.textContent = 'Preparando...';
   try {
     await threeReady;
-    if (!sencillo && await arCheck) { try { await startAR(); return; } catch (e) { console.warn(e); } }
+    if (!sencillo && !arMalo && await arCheck) { try { await startAR(); return; } catch (e) { console.warn(e); } }
     await startGiro();
   } catch (e) { endPlay(false); toast('No pude cargar el juego. Revisa el internet y vuelve a intentar. (' + ((e && e.message) || e) + ')'); }
   finally { b.disabled = false; b.textContent = old; }
 }
+function arFallo(){
+  arMalo = true; endPlay(false);
+  toast('La realidad aumentada va muy lenta en este celular. Seguimos en el modo sencillo.');
+  startPlay(true);
+}
 function endPlay(won){
   playing = false;
+  try { localStorage.removeItem(ARKEY); } catch (e) {}
   if (renderer) renderer.setAnimationLoop(null);
   if (xrSession) { const s = xrSession; xrSession = null; s.end().catch(() => {}); }
   if (oriListener) removeEventListener('deviceorientation', oriListener);
@@ -661,6 +719,8 @@ document.addEventListener('click', e => {
   else if (t.id === 'b-share') enviarComprobante(t);
   else if (t.id === 'b-comp-x') $('comp').hidden = true;
 });
+
+if (arMalo) setTimeout(() => toast('La vez pasada la realidad aumentada no funcionó en este celular, así que el juego usará el modo sencillo.'), 600);
 
 /* Prueba rápida para Jorge: agrega #reiniciar al final del link para empezar de cero */
 if (location.hash === '#reiniciar') { st = {n: 0, c: []}; save(); history.replaceState(null, '', location.pathname); $('b-start').textContent = T.intro.boton; }
