@@ -63,6 +63,7 @@ h1,h2,h3{margin:0;font-family:Fredoka,Nunito,sans-serif;line-height:1.05}
 #top .vidas.golpe{animation:golpe .5s}
 @keyframes golpe{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
 #pop.malo b{color:#7b3fa0}
+#diag{position:absolute;left:8px;top:calc(max(12px,env(safe-area-inset-top)) + 104px);background:rgba(0,0,0,.7);color:#7CFC9A;font:12px/1.35 ui-monospace,monospace;padding:6px 8px;border-radius:8px;white-space:pre-wrap;max-width:94%;z-index:5}
 #toca{position:absolute;left:50%;top:calc(max(12px,env(safe-area-inset-top)) + 64px);transform:translateX(-50%);display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.95);border-radius:999px;padding:4px 14px;font:600 17px Fredoka,sans-serif;white-space:nowrap;box-shadow:0 4px 12px rgba(0,0,0,.18)}
 #toca .fr{width:26px;height:29px;display:block}
 #toca .fr svg{width:100%;height:100%}
@@ -162,6 +163,7 @@ label.evid{display:inline-flex;align-items:center;justify-content:center;cursor:
 <div id="hud" hidden>
   <div id="top"></div>
   <div id="toca" hidden></div>
+  <div id="diag" hidden></div>
   <div id="flecha" hidden><span>➜</span><b>Por aquí</b></div>
   <div id="msg" hidden></div>
   <div id="pop" hidden></div>
@@ -186,7 +188,7 @@ label.evid{display:inline-flex;align-items:center;justify-content:center;cursor:
 <div id="evid" hidden><div><img id="evid-img" alt="Evidencia"><p id="evid-txt"></p><button class="go" id="b-evid-send"></button><p id="evid-tip" hidden>Mantén presionada la foto para guardarla y luego mándasela a Jorge por WhatsApp. <a id="evid-dl" download="evidencia-fresas.jpg">Descargar</a></p><button class="soft" id="b-evid-x">Cerrar</button></div></div>
 <div id="toast" hidden></div>
 
-<script src="textos.js?v=9"></script>
+<script src="textos.js?v=10"></script>
 <script>
 const T = window.TEXTOS, N = T.meta || 12;
 const $ = id => document.getElementById(id);
@@ -447,6 +449,18 @@ let mode = null, renderer = null, scene = null, cam3 = null, xrSession = null, h
 let fresas = [], area = null, playing = false, lastT = 0, popT = null, endT = null, trollT = 0, corazonT = 0;
 let espera = 'fresa', tiempo = 0, relojT = 0, nivel = 0, atrapadas = 0, vidas = VIDAS, nacidas = 0, perdido = false, pausa = false, cfg = null, regaloCorazon = false;
 const hud = $('hud');
+/* Diagnóstico: agrega #debug al final del link para verlo en pantalla */
+const DEBUG = location.hash === '#debug';
+const DIAG = {modo: '-', sesion: '-', cuadros: 0, hits: 0, encontrado: 0, suelo: 'buscando', error: '-', fps: 0};
+function diagErr(e){ DIAG.error = String((e && (e.message || e.reason && e.reason.message)) || e).slice(0, 120); }
+addEventListener('error', e => diagErr(e.error || e.message));
+addEventListener('unhandledrejection', e => diagErr(e.reason));
+function pintarDiag(){
+  if (!DEBUG) return;
+  const d = $('diag'); d.hidden = false;
+  const vivos = fresas.filter(f => !f.dead).length;
+  d.textContent = `modo: ${DIAG.modo} · sesión: ${DIAG.sesion}\ncuadros: ${DIAG.cuadros} · fps: ${DIAG.fps}\nsuelo: ${DIAG.suelo} · hits: ${DIAG.hits} · encontrado: ${DIAG.encontrado}\nnivel: ${nivel + 1} · objetos: ${vivos} · atrapadas: ${atrapadas} · vidas: ${vidas}\nerror: ${DIAG.error}`;
+}
 const NIV = () => NIVELES[nivel];
 function chocoSVG(){ return '<svg viewBox="0 0 40 44" aria-hidden="true"><rect x="5" y="2" width="30" height="40" rx="5" fill="#5a2e1a"/><rect x="9" y="6" width="10" height="9" rx="2" fill="#7a4426"/><rect x="21" y="6" width="10" height="9" rx="2" fill="#7a4426"/><rect x="9" y="17" width="10" height="9" rx="2" fill="#7a4426"/><rect x="21" y="17" width="10" height="9" rx="2" fill="#7a4426"/><rect x="4" y="28" width="32" height="15" rx="4" fill="#c1121f"/><rect x="4" y="27" width="32" height="3" fill="#ffc94a"/></svg>'; }
 function topHTML(){
@@ -731,7 +745,7 @@ async function startAR(){
   const reticle = new THREE.Mesh(new THREE.RingGeometry(.07, .095, 32).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({color: 0xffffff, transparent: true, opacity: .85}));
   reticle.matrixAutoUpdate = false; reticle.visible = false; scene.add(reticle);
   hud.hidden = false; hud.classList.add('ar'); msg(T.juego.buscaSuelo);
-  let found = 0, spawned = false, slow = 0, since = 0, sinSuelo = 0; const mira = new THREE.Vector3();
+  let found = 0, spawned = false, sinSuelo = 0; const mira = new THREE.Vector3();
   const ctrl = renderer.xr.getController(0); scene.add(ctrl);
   const tmp = new THREE.Matrix4(), ray = new THREE.Ray();
   ctrl.addEventListener('select', () => {
@@ -743,33 +757,50 @@ async function startAR(){
   hud.addEventListener('beforexrselect', e => { if (e.target.closest('button')) e.preventDefault(); });
   session.addEventListener('end', () => { if (playing) endPlay(false); });
   playing = true; lastT = 0;
-  let errMostrado = false;
+  let errMostrado = false, inicio = 0, fpsN = 0, fpsT = 0;
+  DIAG.modo = 'realidad aumentada'; DIAG.sesion = 'activa';
+  session.addEventListener('end', () => { DIAG.sesion = 'terminada'; });
+  const AR_CFG = {rMin: .05, rMax: 1.3, size: .1, speed: .75, lejos: .45};
+  const camPos = new THREE.Vector3(), camDir = new THREE.Vector3(), estim = new THREE.Vector3();
   renderer.setAnimationLoop((t, frame) => { try {
     const dt = lastT ? Math.min(.05, (t - lastT) / 1000) : 0; lastT = t;
-    if (frame) {
-      const hits = frame.getHitTestResults(hitSource);
+    if (!inicio) inicio = t;
+    DIAG.cuadros++; fpsN++; if (t - fpsT > 1000) { DIAG.fps = fpsN; fpsN = 0; fpsT = t; }
+    const xrCam = renderer.xr.getCamera(); xrCam.getWorldPosition(camPos); xrCam.getWorldDirection(camDir);
+    let hayHit = false;
+    if (frame && hitSource) {
+      const hits = frame.getHitTestResults(hitSource); DIAG.hits = hits.length;
       if (hits.length) {
         const pose = hits[0].getPose(refSpace);
         if (pose) {
-          reticle.matrix.fromArray(pose.transform.matrix); mira.setFromMatrixPosition(reticle.matrix);
-          sinSuelo = 0;
+          hayHit = true; reticle.matrix.fromArray(pose.transform.matrix); mira.setFromMatrixPosition(reticle.matrix);
+          sinSuelo = 0; DIAG.suelo = 'detectado';
           if (!spawned) {
             reticle.visible = true;
-            if (++found > 25) { spawnTodo(mira.clone(), {rMin: .05, rMax: 1.3, size: .1, speed: .75, lejos: .45}); spawned = true; reticle.visible = false; msg(T.juego.listas); setTimeout(() => msg(''), 3500); }
+            if (++found > 12) { spawnTodo(mira.clone(), AR_CFG); spawned = true; reticle.visible = false; msg(T.juego.listas); setTimeout(() => msg(''), 3500); }
           } else seguir(mira, dt);
         }
-      } else {
-        reticle.visible = false; found = Math.max(0, found - 1);
-        if (spawned && ++sinSuelo === 60) msg(T.juego.buscaSuelo);
       }
-      if (spawned && sinSuelo === 0 && $('msg').textContent === T.juego.buscaSuelo) msg('');
     }
-    if (spawned) {
-      animateFresas(dt, t / 1000);
-      /* Si va muy lento, pasa solo al modo sencillo */
-      if (++since < 400 && dt > .15 && ++slow > 25) { renderer.setAnimationLoop(null); arFallo(); return; }
+    if (!hayHit) {
+      reticle.visible = false; found = Math.max(0, found - 1);
+      /* Si el celular no logra detectar el suelo en 4 segundos, las pone igual en un piso estimado frente a ella */
+      if (!spawned && t - inicio > 4000) {
+        const fy = camPos.y - 1.25; let kk = camDir.y < -.15 ? (fy - camPos.y) / camDir.y : 0;
+        if (kk > .6 && kk < 2.5) estim.set(camPos.x + camDir.x * kk, fy, camPos.z + camDir.z * kk);
+        else { const h = Math.hypot(camDir.x, camDir.z) || 1; estim.set(camPos.x + camDir.x / h * 1.1, fy, camPos.z + camDir.z / h * 1.1); }
+        spawnTodo(estim.clone(), AR_CFG); spawned = true; DIAG.suelo = 'estimado';
+        msg(T.juego.listas); setTimeout(() => msg(''), 3500);
+      } else if (spawned && area && camDir.y < -.15) {
+        /* Sigue la mirada sobre el piso estimado */
+        const k = (area.c.y - camPos.y) / camDir.y;
+        if (k > .3 && k < 4) seguir(estim.set(camPos.x + camDir.x * k, area.c.y, camPos.z + camDir.z * k), dt);
+      }
+      if (spawned) sinSuelo++;
     }
-  } catch (e) { if (!errMostrado) { errMostrado = true; msg('Error: ' + ((e && e.message) || e)); } }
+    if (spawned) animateFresas(dt, t / 1000);
+    if ((DIAG.cuadros % 10) === 0) pintarDiag();
+  } catch (e) { diagErr(e); if (!errMostrado) { errMostrado = true; msg('Error: ' + ((e && e.message) || e)); } }
     renderer.render(scene, cam3);
   });
 }
@@ -798,8 +829,9 @@ async function startGiro(){
   renderer.domElement.addEventListener('pointerdown', e => tocarPx(e.clientX, e.clientY));
   playing = true; lastT = 0;
   const euler = new THREE.Euler(), q1 = new THREE.Quaternion(-Math.sqrt(.5), 0, 0, Math.sqrt(.5)), q0 = new THREE.Quaternion(), zee = new THREE.Vector3(0, 0, 1);
-  let errG = false;
+  let errG = false; DIAG.modo = 'sencillo (giro)'; DIAG.sesion = '-';
   renderer.setAnimationLoop(t => { try {
+    DIAG.cuadros++; if ((DIAG.cuadros % 10) === 0) pintarDiag();
     const dt = lastT ? Math.min(.05, (t - lastT) / 1000) : 0; lastT = t;
     if (ori) {
       const D = Math.PI / 180, so = ((screen.orientation && screen.orientation.angle) || window.orientation || 0) * D;
@@ -811,7 +843,7 @@ async function startGiro(){
     const dir = TMP.d.set(0, 0, -1).applyQuaternion(cam3.quaternion);
     if (dir.y < -.12) { const k = Math.min(3.6, Math.max(1.6, 1.3 / -dir.y)); seguir(TMP.c3.set(dir.x * k, -1.3, dir.z * k).clone(), dt); }
     animateFresas(dt, t / 1000); arrow();
-  } catch (e) { if (!errG) { errG = true; msg('Error: ' + ((e && e.message) || e)); } }
+  } catch (e) { diagErr(e); if (!errG) { errG = true; msg('Error: ' + ((e && e.message) || e)); } }
     renderer.render(scene, cam3);
   });
 }
@@ -822,7 +854,7 @@ async function startPlay(sencillo){
   const b = $('b-start'); b.disabled = true; const old = b.textContent; b.textContent = 'Preparando...';
   try {
     await threeReady;
-    if (!sencillo && await arCheck) { try { await startAR(); return; } catch (e) { console.warn(e); } }
+    if (!sencillo && await arCheck) { try { await startAR(); return; } catch (e) { diagErr(e); DIAG.sesion = 'no abrió'; console.warn(e); } }
     await startGiro();
   } catch (e) { endPlay(false); toast('No pude cargar el juego. Revisa el internet y vuelve a intentar. (' + ((e && e.message) || e) + ')'); }
   finally { b.disabled = false; b.textContent = old; }
